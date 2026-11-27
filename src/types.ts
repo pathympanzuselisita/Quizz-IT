@@ -1,0 +1,33 @@
+export type Question = {
+  q: string;
+  answers: [string, string, string, string];
+  correct: number; // index de la bonne réponse
+};
+
+export type Category = {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  questions: Question[];
+};
+
+export type Profile = {
+  name: string;
+  xp: number;
+  wins: number;
+  losses: number;
+  played: number;
+  bestByCategory: Record<string, number>;
+};
+
+export type Screen =
+  | { name: 'home' }
+  | { name: 'categories'; mode: 'duel' | 'solo' }
+  | { name: 'duel'; categoryId: string }
+  | { name: 'solo'; categoryId: string }
+  | { name: 'duelResult'; categoryId: string; me: number; bot: number; botName: string; correct: number; total: number }
+  | { name: 'soloResult'; categoryId: string; score: number; correct: number; total: number }
+  | { name: 'partySetup' }
+  | { name: 'party'; players: string[]; categoryId: string }
+  | { name: 'profile' };

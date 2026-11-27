@@ -1,20 +1,169 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from './src/theme';
+import { Profile, Screen } from './src/types';
+import { defaultProfile, loadProfile, saveProfile } from './src/storage';
+import { getCategory } from './src/data/questions';
+import GameScreen from './src/screens/GameScreen';
+import PartyScreen from './src/screens/PartyScreen';
+import { CategoryScreen, HomeScreen, PartySetupScreen, ProfileScreen, ResultScreen } from './src/screens/MenuScreens';
 
 export default function App() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  const [gameKey, setGameKey] = useState(0);
+
+  useEffect(() => {
+    loadProfile().then(setProfile);
+  }, []);
+
+  const updateProfile = useCallback((fn: (p: Profile) => Profile) => {
+    setProfile((p) => {
+      const next = fn(p ?? defaultProfile);
+      saveProfile(next);
+      return next;
+    });
+  }, []);
+
+  const home = useCallback(() => setScreen({ name: 'home' }), []);
+
+  // Bouton retour Android : revient à l'accueil plutôt que de quitter l'app
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (screen.name === 'home') return false;
+      home();
+      return true;
+    });
+    return () => sub.remove();
+  }, [screen, home]);
+
+  if (!profile) {
+    return (
+      <View style={[styles.root, { justifyContent: 'center' }]}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </View>
+    );
+  }
+
+  const replay = (s: Screen) => {
+    setGameKey((k) => k + 1);
+    setScreen(s);
+  };
+
+  let content: React.ReactNode = null;
+  switch (screen.name) {
+    case 'home':
+      content = (
+        <HomeScreen
+          profile={profile}
+          onDuel={() => setScreen({ name: 'categories', mode: 'duel' })}
+          onSolo={() => setScreen({ name: 'categories', mode: 'solo' })}
+          onParty={() => setScreen({ name: 'partySetup' })}
+          onProfile={() => setScreen({ name: 'profile' })}
+        />
+      );
+      break;
+    case 'categories':
+      content = (
+        <CategoryScreen
+          title={screen.mode === 'duel' ? 'Duel : choisis un thème' : 'Solo : choisis un thème'}
+          profile={profile}
+          onBack={home}
+          onPick={(id) => replay({ name: screen.mode, categoryId: id })}
+        />
+      );
+      break;
+    case 'duel':
+    case 'solo': {
+      const s = screen;
+      content = (
+        <GameScreen
+          key={gameKey}
+          categoryId={s.categoryId}
+          playerName={profile.name}
+          withBot={s.name === 'duel'}
+          onQuit={home}
+          onFinish={(r) => {
+            const win = r.me > r.bot;
+            const isDuel = s.name === 'duel';
+            const xp = r.me + (isDuel ? (win ? 50 : 10) : 5);
+            updateProfile((p) => ({
+              ...p,
+              xp: p.xp + xp,
+              played: p.played + 1,
+              wins: p.wins + (isDuel && win ? 1 : 0),
+              losses: p.losses + (isDuel && r.me < r.bot ? 1 : 0),
+              bestByCategory: { ...p.bestByCategory, [s.categoryId]: Math.max(p.bestByCategory[s.categoryId] ?? 0, r.me) },
+            }));
+            setScreen(
+              isDuel
+                ? { name: 'duelResult', categoryId: s.categoryId, me: r.me, bot: r.bot, botName: r.botName, correct: r.correct, total: r.total }
+                : { name: 'soloResult', categoryId: s.categoryId, score: r.me, correct: r.correct, total: r.total },
+            );
+          }}
+        />
+      );
+      break;
+    }
+    case 'duelResult': {
+      const win = screen.me > screen.bot;
+      const draw = screen.me === screen.bot;
+      content = (
+        <ResultScreen
+          title={draw ? 'Égalité !' : win ? 'Victoire ! 🎉' : 'Défaite 😢'}
+          subtitle={`${getCategory(screen.categoryId).emoji} ${getCategory(screen.categoryId).name}`}
+          lines={[`${profile.name} : ${screen.me} pts`, `${screen.botName} : ${screen.bot} pts`, `${screen.correct}/${screen.total} bonnes réponses`]}
+          xpGained={screen.me + (win ? 50 : 10)}
+          onReplay={() => replay({ name: 'duel', categoryId: screen.categoryId })}
+          onHome={home}
+        />
+      );
+      break;
+    }
+    case 'soloResult':
+      content = (
+        <ResultScreen
+          title={`${screen.score} pts`}
+          subtitle={`${getCategory(screen.categoryId).emoji} ${getCategory(screen.categoryId).name}`}
+          lines={[`${screen.correct}/${screen.total} bonnes réponses`]}
+          xpGained={screen.score + 5}
+          onReplay={() => replay({ name: 'solo', categoryId: screen.categoryId })}
+          onHome={home}
+        />
+      );
+      break;
+    case 'partySetup':
+      content = <PartySetupScreen onBack={home} onStart={(players, categoryId) => replay({ name: 'party', players, categoryId })} />;
+      break;
+    case 'party':
+      content = <PartyScreen key={gameKey} players={screen.players} categoryId={screen.categoryId} onExit={home} />;
+      break;
+    case 'profile':
+      content = (
+        <ProfileScreen
+          profile={profile}
+          onBack={home}
+          onSave={(p) => {
+            updateProfile(() => p);
+            home();
+          }}
+        />
+      );
+      break;
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="light" />
+        {content}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  root: { flex: 1, backgroundColor: colors.bg },
 });
