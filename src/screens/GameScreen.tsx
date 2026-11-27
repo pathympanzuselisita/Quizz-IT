@@ -10,15 +10,19 @@ type Props = {
   categoryId: string;
   playerName: string;
   withBot: boolean;
+  count?: number;
+  botConfig?: { name?: string; accuracy: number; minThinkMs: number; maxThinkMs: number };
   onFinish: (r: { me: number; bot: number; botName: string; correct: number; total: number }) => void;
   onQuit: () => void;
 };
 
-export default function GameScreen({ categoryId, playerName, withBot, onFinish, onQuit }: Props) {
-  const total = withBot ? 7 : 10;
+export default function GameScreen({ categoryId, playerName, withBot, count, botConfig, onFinish, onQuit }: Props) {
+  const total = count ?? (withBot ? 7 : 10);
   const questions = useMemo(() => drawQuestions(categoryId, total), [categoryId, total]);
   const category = getCategory(categoryId);
-  const bot = useMemo(makeBot, []);
+  // Figé au premier rendu : l'adversaire ne change pas en cours de partie
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const bot = useMemo(() => ({ ...makeBot(), ...(botConfig ?? {}) }), []);
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<'question' | 'reveal'>('question');
@@ -43,13 +47,13 @@ export default function GameScreen({ categoryId, playerName, withBot, onFinish, 
     const good = Math.random() < bot.accuracy;
     const wrongs = [0, 1, 2, 3].filter((i) => i !== q.correct);
     const choice = good ? q.correct : wrongs[Math.floor(Math.random() * 3)];
-    const t = 1500 + Math.random() * 6500;
+    const t = bot.minThinkMs + Math.random() * (bot.maxThinkMs - bot.minThinkMs);
     const id = setTimeout(() => {
       setBotAnswer(choice);
       setBotTime(t);
     }, t);
     return () => clearTimeout(id);
-  }, [index, withBot, q, bot.accuracy]);
+  }, [index, withBot, q, bot]);
 
   // Révélation dès que tout le monde a répondu
   useEffect(() => {

@@ -19,6 +19,10 @@ export type Profile = {
   losses: number;
   played: number;
   bestByCategory: Record<string, number>;
+  rp: number; // points de classement
+  bestRp: number;
+  rankedWins: number;
+  rankedLosses: number;
 };
 
 export type Screen =
@@ -31,4 +35,7 @@ export type Screen =
   | { name: 'partySetup' }
   | { name: 'party'; players: string[]; categoryId: string }
   | { name: 'online' }
+  | { name: 'ranked' }
+  | { name: 'rankedMatch' }
+  | ({ name: 'rankedResult'; before: number; after: number } & import('./screens/RankedScreens').RankedOutcome)
   | { name: 'profile' };

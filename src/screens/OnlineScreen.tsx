@@ -204,7 +204,7 @@ function Lobby({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost:
 
 /* ---------------- Question + correction ---------------- */
 
-function OnlineQuestion({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost: boolean; onExit: () => void }) {
+export function OnlineQuestion({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost: boolean; onExit: () => void }) {
   const q = room.questions[room.current];
   const isLast = room.current === room.questions.length - 1;
   const answers = room.answers?.[answersKey(room.current)] ?? {};

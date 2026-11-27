@@ -1,5 +1,12 @@
 {
   "rules": {
+    "matchmaking": {
+      "slot": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('code').isString() && newData.child('at').isNumber()) || (newData.child('uid').val() === data.child('uid').val() && newData.child('at').val() === data.child('at').val())"
+      }
+    },
     "rooms": {
       "$code": {
         ".read": "auth != null",

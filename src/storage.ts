@@ -10,6 +10,10 @@ export const defaultProfile: Profile = {
   losses: 0,
   played: 0,
   bestByCategory: {},
+  rp: 0,
+  bestRp: 0,
+  rankedWins: 0,
+  rankedLosses: 0,
 };
 
 export async function loadProfile(): Promise<Profile> {

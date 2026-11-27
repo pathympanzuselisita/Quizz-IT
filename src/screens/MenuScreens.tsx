@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { categories, getCategory, MIX_ID } from '../data/questions';
 import { levelFromXp } from '../storage';
+import { rankFromRp } from '../ranked';
 import { colors } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
@@ -14,6 +15,7 @@ export function HomeScreen({
   onSolo,
   onParty,
   onOnline,
+  onRanked,
   onProfile,
 }: {
   profile: Profile;
@@ -21,9 +23,11 @@ export function HomeScreen({
   onSolo: () => void;
   onParty: () => void;
   onOnline: () => void;
+  onRanked: () => void;
   onProfile: () => void;
 }) {
   const lvl = levelFromXp(profile.xp);
+  const rank = rankFromRp(profile.rp);
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.logo}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
@@ -39,6 +43,14 @@ export function HomeScreen({
         <Text style={styles.dim}>›</Text>
       </Pressable>
 
+      <Pressable style={[styles.rankedCard, { borderColor: rank.tier.color }]} onPress={onRanked}>
+        <Text style={styles.rankedEmoji}>{rank.tier.emoji}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rankedTitle}>Mode classé</Text>
+          <Text style={[styles.dim, { color: rank.tier.color, fontWeight: '800' }]}>{rank.label} · {profile.rp} PC</Text>
+        </View>
+        <Text style={styles.rankedGo}>JOUER ›</Text>
+      </Pressable>
       <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.answers[0]} textColor="#fff" />
       <BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} />
       <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.answers[1]} textColor="#fff" />
@@ -199,6 +211,10 @@ const styles = StyleSheet.create({
   xpTrack: { height: 8, backgroundColor: colors.bgSoft, borderRadius: 4, marginTop: 8, overflow: 'hidden' },
   xpFill: { height: '100%', backgroundColor: colors.primary },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },
+  rankedCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bgSoft, borderWidth: 2, borderRadius: 18, padding: 14, marginBottom: 8 },
+  rankedEmoji: { fontSize: 36, marginRight: 12 },
+  rankedTitle: { color: colors.text, fontSize: 19, fontWeight: '900' },
+  rankedGo: { color: colors.primary, fontWeight: '900', fontSize: 15 },
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   catTile: { width: '48%', aspectRatio: 1.15, borderRadius: 18, padding: 14, marginBottom: 12, justifyContent: 'flex-end' },

@@ -9,6 +9,8 @@ import { getCategory } from './src/data/questions';
 import GameScreen from './src/screens/GameScreen';
 import PartyScreen from './src/screens/PartyScreen';
 import OnlineScreen from './src/screens/OnlineScreen';
+import { RankedHubScreen, RankedMatchScreen, RankedOutcome, RankedResultScreen } from './src/screens/RankedScreens';
+import { rpDelta } from './src/ranked';
 import { CategoryScreen, HomeScreen, PartySetupScreen, ProfileScreen, ResultScreen } from './src/screens/MenuScreens';
 
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen.name === 'home') return false;
+      if (screen.name === 'rankedMatch') return true; // pas de fuite en plein match classé
       home();
       return true;
     });
@@ -63,6 +66,7 @@ export default function App() {
           onSolo={() => setScreen({ name: 'categories', mode: 'solo' })}
           onParty={() => setScreen({ name: 'partySetup' })}
           onOnline={() => setScreen({ name: 'online' })}
+          onRanked={() => setScreen({ name: 'ranked' })}
           onProfile={() => setScreen({ name: 'profile' })}
         />
       );
@@ -158,6 +162,41 @@ export default function App() {
           }
         />
       );
+      break;
+    case 'ranked':
+      content = <RankedHubScreen profile={profile} onBack={home} onPlay={() => replay({ name: 'rankedMatch' })} />;
+      break;
+    case 'rankedMatch':
+      content = (
+        <RankedMatchScreen
+          key={gameKey}
+          profile={profile}
+          onCancel={() => setScreen({ name: 'ranked' })}
+          onFinish={(r: RankedOutcome) => {
+            const before = profile.rp;
+            const delta =
+              r.outcome === 'draw'
+                ? rpDelta(before, 0, 0, false)
+                : r.outcome === 'win'
+                  ? rpDelta(before, Math.max(r.me, r.opp + 1), r.opp, r.perfect)
+                  : rpDelta(before, 0, 1, false);
+            const after = before + delta;
+            updateProfile((p) => ({
+              ...p,
+              rp: after,
+              bestRp: Math.max(p.bestRp, after),
+              rankedWins: p.rankedWins + (r.outcome === 'win' ? 1 : 0),
+              rankedLosses: p.rankedLosses + (r.outcome === 'loss' ? 1 : 0),
+              xp: p.xp + Math.max(0, r.me) + (r.outcome === 'win' ? 50 : 10),
+              played: p.played + 1,
+            }));
+            setScreen({ name: 'rankedResult', before, after, ...r });
+          }}
+        />
+      );
+      break;
+    case 'rankedResult':
+      content = <RankedResultScreen {...screen} onReplay={() => replay({ name: 'rankedMatch' })} onHome={home} />;
       break;
     case 'profile':
       content = (

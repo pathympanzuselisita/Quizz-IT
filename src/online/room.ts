@@ -22,12 +22,13 @@ import { emulatorHost, firebaseConfig } from './firebaseConfig';
 export const ONLINE_QUESTIONS = 10;
 
 export type RoomStatus = 'lobby' | 'question' | 'reveal' | 'podium' | 'closed';
-export type RoomPlayer = { name: string; score: number; gain: number; joinedAt: number };
+export type RoomPlayer = { name: string; score: number; gain: number; joinedAt: number; rp?: number };
 export type RoomAnswer = { choice: number; time: number };
 export type Room = {
   code: string;
   hostId: string;
   categoryId: string;
+  ranked?: boolean;
   status: RoomStatus;
   current: number;
   questions: Question[];
@@ -73,18 +74,24 @@ function randomCode() {
 }
 
 /** L'hôte crée un salon et reçoit un code à 6 chiffres. */
-export async function createRoom(uid: string, name: string, categoryId: string): Promise<string> {
+export async function createRoom(
+  uid: string,
+  name: string,
+  categoryId: string,
+  opts: { count?: number; ranked?: boolean; rp?: number } = {},
+): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = randomCode();
     const room: Omit<Room, 'createdAt'> & { createdAt: object } = {
       code,
       hostId: uid,
       categoryId,
+      ranked: !!opts.ranked,
       status: 'lobby',
       current: 0,
-      questions: drawQuestions(categoryId, ONLINE_QUESTIONS),
+      questions: drawQuestions(categoryId, opts.count ?? ONLINE_QUESTIONS),
       createdAt: serverTimestamp(),
-      players: { [uid]: { name, score: 0, gain: 0, joinedAt: Date.now() } },
+      players: { [uid]: { name, score: 0, gain: 0, joinedAt: Date.now(), rp: opts.rp ?? 0 } },
     };
     const res = await runTransaction(roomRef(code), (cur) => (cur === null ? room : undefined));
     if (res.committed) {
@@ -97,7 +104,7 @@ export async function createRoom(uid: string, name: string, categoryId: string):
 }
 
 /** Un joueur rejoint un salon avec son code. */
-export async function joinRoom(code: string, uid: string, name: string): Promise<void> {
+export async function joinRoom(code: string, uid: string, name: string, rp = 0): Promise<void> {
   const snap = await get(roomRef(code));
   const room = snap.val() as Room | null;
   if (!room || room.status === 'closed') throw new Error('Aucune partie avec ce code.');
@@ -105,7 +112,7 @@ export async function joinRoom(code: string, uid: string, name: string): Promise
   if (Object.keys(room.players ?? {}).length >= 50) throw new Error('Le salon est plein.');
   const taken = Object.values(room.players ?? {}).some((p) => p.name.toLowerCase() === name.toLowerCase());
   const finalName = taken ? `${name} ${Math.floor(Math.random() * 90 + 10)}` : name;
-  await set(roomRef(code, `players/${uid}`), { name: finalName, score: 0, gain: 0, joinedAt: Date.now() });
+  await set(roomRef(code, `players/${uid}`), { name: finalName, score: 0, gain: 0, joinedAt: Date.now(), rp });
   onDisconnect(roomRef(code, `players/${uid}`)).remove();
 }
 
@@ -161,4 +168,69 @@ export function rankPlayers(room: Room) {
   return Object.entries(room.players ?? {})
     .map(([uid, p]) => ({ uid, ...p }))
     .sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
+}
+
+/* ------------ Recherche d'adversaire (mode classé) ------------ */
+
+type Slot = { uid: string; code: string; at: number };
+const SLOT_TTL_MS = 30_000;
+const slotRef = () => ref(services().db, 'matchmaking/slot');
+
+/** Prend la place d'un joueur qui attend, s'il y en a un. */
+async function takeSlot(uid: string): Promise<Slot | null> {
+  let taken: Slot | null = null;
+  await runTransaction(slotRef(), (cur: Slot | null) => {
+    taken = null;
+    if (cur && cur.uid !== uid && Date.now() - cur.at < SLOT_TTL_MS) {
+      taken = cur;
+      return null;
+    }
+    return cur; // inchangé
+  });
+  return taken;
+}
+
+/**
+ * Cherche un adversaire : rejoint quelqu'un qui attend, sinon crée un salon et attend.
+ * Renvoie le code du salon et si l'on en est l'hôte.
+ */
+export async function findMatch(uid: string, name: string, rp: number, count: number, categoryId: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const waiting = await takeSlot(uid);
+    if (!waiting) break;
+    try {
+      await joinRoom(waiting.code, uid, name, rp);
+      return { code: waiting.code, host: false };
+    } catch {
+      // salon disparu entre-temps : on réessaie
+    }
+  }
+  const code = await createRoom(uid, name, categoryId, { count, ranked: true, rp });
+  let other: Slot | null = null;
+  await runTransaction(slotRef(), (cur: Slot | null) => {
+    other = null;
+    if (cur && cur.uid !== uid && Date.now() - cur.at < SLOT_TTL_MS) {
+      other = cur; // quelqu'un s'est inscrit pendant ce temps : on le rejoint
+      return null;
+    }
+    return { uid, code, at: Date.now() };
+  });
+  if (other) {
+    const o = other as Slot;
+    await leaveRoom(code, uid, true);
+    await joinRoom(o.code, uid, name, rp);
+    return { code: o.code, host: false };
+  }
+  onDisconnect(slotRef()).remove();
+  return { code, host: true };
+}
+
+/** Arrête d'attendre un adversaire (si personne ne nous a pris entre-temps). */
+export async function cancelSearch(uid: string) {
+  await runTransaction(slotRef(), (cur: Slot | null) => (cur && cur.uid === uid ? null : cur));
+  await onDisconnect(slotRef()).cancel();
+}
+
+export async function getRoom(code: string) {
+  return (await get(roomRef(code))).val() as Room | null;
 }

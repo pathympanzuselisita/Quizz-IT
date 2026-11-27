@@ -1,9 +1,8 @@
 import { Category, Question } from '../types';
+import { extraQuestions, Raw } from './questionsExtra';
 
 // Format compact : [question, bonne réponse, mauvaise 1, mauvaise 2, mauvaise 3]
-type Raw = [string, string, string, string, string];
-
-const raw: { id: string; name: string; emoji: string; color: string; items: Raw[] }[] = [
+const base: { id: string; name: string; emoji: string; color: string; items: Raw[] }[] = [
   {
     id: 'culture', name: 'Culture G', emoji: '🧠', color: '#8E44AD',
     items: [
@@ -109,6 +108,9 @@ const raw: { id: string; name: string; emoji: string; color: string; items: Raw[
     ],
   },
 ];
+
+// Fusion des questions de base et des questions supplémentaires
+const raw = base.map((c) => ({ ...c, items: [...c.items, ...(extraQuestions[c.id] ?? [])] }));
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];

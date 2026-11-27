@@ -3,14 +3,15 @@
 Jeu de quiz mobile (Android / iOS) fait avec Expo + React Native.
 
 ## Modes de jeu
+- **🏅 Classé** : duel de 7 questions (thèmes mélangés) contre un vrai joueur trouvé en ligne, ou un adversaire simulé de ton niveau si personne n'est disponible sous 12 s. Gagne des points de classement (PC) pour monter : Bronze → Argent → Or → Platine → Diamant → Maître → Champion (3 divisions III/II/I par rang). Abandon = défaite. Réglages dans `src/ranked.ts`.
 - **🌐 En ligne** : un joueur crée une partie et reçoit un code à 6 chiffres ; ses amis le saisissent sur leur propre téléphone (iPhone ou Android, n'importe où). Questions en direct, classement après chaque question, podium final.
 - **Duel 1 contre 1** : 7 questions contre un adversaire, 10 s par question. Plus tu réponds vite, plus tu marques (10 à 20 pts), dernière question x2.
 - **Entraînement solo** : 10 questions, record par thème.
 - **Mode soirée (2-8 joueurs)** : chacun répond à tour de rôle sur le même téléphone, classement après chaque question et podium final.
 - **Profil** : pseudo, niveau, XP, victoires/défaites (sauvegardés sur le téléphone).
 
-9 thèmes : Mix, Culture G, Géographie, Histoire, Sciences, Sport, Cinéma, Musique, Jeux vidéo.
-Les questions sont dans `src/data/questions.ts` (format : question, bonne réponse, 3 mauvaises).
+9 thèmes (Mix + 8 thèmes de 25 questions, 200 au total).
+Les questions sont dans `src/data/questions.ts` et `src/data/questionsExtra.ts` (format : question, bonne réponse, 3 mauvaises).
 
 ## Tester sur ton téléphone
 1. `npm install`

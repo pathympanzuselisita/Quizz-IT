@@ -47,5 +47,7 @@ export function makeBot() {
   return {
     name: BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)],
     accuracy: 0.55 + Math.random() * 0.25,
+    minThinkMs: 1500,
+    maxThinkMs: 8000,
   };
 }
