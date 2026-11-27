@@ -22,6 +22,7 @@ import {
 } from '../online/account';
 import { AccountState } from '../online/useAccount';
 import { openPrivacyOptions, useAdsState } from '../ads/ads';
+import { RemoveAdsCard } from '../purchases/RemoveAdsCard';
 
 /* ---------------- Bienvenue : choix du pseudo ---------------- */
 
@@ -218,6 +219,8 @@ export function ProfileScreen({
         <Stat label="PC" value={profile.rp} />
         <Stat label="Classé V/D" value={`${profile.rankedWins}/${profile.rankedLosses}`} />
       </View>
+
+      <RemoveAdsCard />
 
       {ready ? (
         <View style={styles.card}>

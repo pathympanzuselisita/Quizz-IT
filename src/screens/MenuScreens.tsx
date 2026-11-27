@@ -8,6 +8,7 @@ import { Profile } from '../types';
 import { BigButton } from '../components/ui';
 import { Confetti, CountUp, FadeIn, Pulse, stagger } from '../components/anim';
 import { RewardButton } from '../ads/RewardButton';
+import { RemoveAdsCard } from '../purchases/RemoveAdsCard';
 
 /* ---------------- Accueil ---------------- */
 
@@ -66,6 +67,7 @@ export function HomeScreen({
       <FadeIn delay={stagger(5)}><BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} /></FadeIn>
       <FadeIn delay={stagger(6)}><BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} /></FadeIn>
       <FadeIn delay={stagger(7)}><BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.accents[0]} textColor={colors.bg} /></FadeIn>
+      <FadeIn delay={stagger(8)}><RemoveAdsCard variant="compact" /></FadeIn>
     </ScrollView>
   );
 }

@@ -50,7 +50,8 @@
             "cstr6suwn9.skadnetwork"
           ]
         }
-      ]
+      ],
+      "expo-iap"
     ]
   }
 }

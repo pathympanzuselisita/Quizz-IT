@@ -16,7 +16,8 @@ import { CategoryScreen, HomeScreen, PartySetupScreen, ResultScreen } from './sr
 import { LeaderboardScreen, ProfileScreen, WelcomeScreen } from './src/screens/AccountScreens';
 import { useAccount } from './src/online/useAccount';
 import { recordRankedResult } from './src/online/account';
-import { AdBanner, initAds, onGameFinished } from './src/ads/ads';
+import { initAds, onGameFinished } from './src/ads/ads';
+import { initPurchases } from './src/purchases/purchases';
 import { ScreenTransition } from './src/components/anim';
 
 // L'écran de démarrage reste affiché jusqu'au chargement du profil (appelé hors composant, comme recommandé)
@@ -36,9 +37,10 @@ export default function App() {
     if (appReady) SplashScreen.hideAsync().catch(() => {});
   }, [appReady]);
 
-  // Publicités : consentement puis chargement, une fois l'app affichée
+  // Achats puis publicités : on vérifie d'abord si le joueur a supprimé les pubs,
+  // sinon consentement et chargement des pubs, une fois l'app affichée
   useEffect(() => {
-    if (appReady) initAds().catch(() => {});
+    if (appReady) initPurchases().finally(() => initAds().catch(() => {}));
   }, [appReady]);
   useEffect(() => {
     const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), SPLASH_MAX_MS);
@@ -318,7 +320,6 @@ export default function App() {
       <SafeAreaView style={styles.root}>
         <StatusBar style="light" />
         <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
-        {screen.name === 'home' ? <AdBanner /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );

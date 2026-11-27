@@ -19,6 +19,3 @@ export async function openPrivacyOptions(): Promise<void> {}
 export function useAdsState() {
   return { canRequestAds: false, rewardedReady: false, privacyRequired: false };
 }
-export function AdBanner(): null {
-  return null;
-}

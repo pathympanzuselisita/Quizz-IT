@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import mobileAds, {
   AdEventType,
   AdsConsent,
   AdsConsentPrivacyOptionsRequirementStatus,
-  BannerAd,
-  BannerAdSize,
   InterstitialAd,
   MaxAdContentRating,
   RewardedAd,
@@ -13,11 +11,12 @@ import mobileAds, {
   TestIds,
 } from 'react-native-google-mobile-ads';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import { isAdsRemoved, subscribePurchases } from '../purchases/purchases';
 import { INTERSTITIAL_EVERY_N_GAMES, MIN_SECONDS_BETWEEN_FULLSCREEN_ADS, REAL_AD_UNITS, USE_TEST_ADS } from './adConfig';
 
 const real = Platform.OS === 'ios' ? REAL_AD_UNITS.ios : REAL_AD_UNITS.android;
 const UNITS = USE_TEST_ADS
-  ? { interstitial: TestIds.INTERSTITIAL, rewarded: TestIds.REWARDED, banner: TestIds.ADAPTIVE_BANNER }
+  ? { interstitial: TestIds.INTERSTITIAL, rewarded: TestIds.REWARDED }
   : real;
 
 /* ---------- État partagé ---------- */
@@ -40,6 +39,8 @@ let rewardedLoaded = false;
 /** À appeler une fois au lancement. Affiche le formulaire de consentement si la loi l'exige. */
 export async function initAds(): Promise<void> {
   if (started) return;
+  // Pubs supprimées par achat : on ne charge rien et on ne demande aucun consentement
+  if (isAdsRemoved()) return;
   started = true;
   try {
     const info = await AdsConsent.gatherConsent();
@@ -101,6 +102,7 @@ function loadRewarded() {
  * Affiche une pub plein écran toutes les N parties ; la promesse se résout quand elle est fermée.
  */
 export function onGameFinished(): Promise<void> {
+  if (isAdsRemoved()) return Promise.resolve();
   gamesSinceAd++;
   const tooSoon = Date.now() - lastFullscreenAt < MIN_SECONDS_BETWEEN_FULLSCREEN_ADS * 1000;
   if (!canRequestAds || !interstitial || !interstitialLoaded || gamesSinceAd < INTERSTITIAL_EVERY_N_GAMES || tooSoon) {
@@ -125,7 +127,7 @@ export function onGameFinished(): Promise<void> {
 /* ---------- Pub récompensée ---------- */
 
 export function isRewardedReady() {
-  return canRequestAds && rewardedLoaded;
+  return !isAdsRemoved() && canRequestAds && rewardedLoaded;
 }
 
 /** Affiche la pub récompensée. Renvoie true si le joueur l'a regardée jusqu'au bout. */
@@ -174,20 +176,11 @@ export function useAdsState() {
   useEffect(() => {
     const l = () => setTick((t) => t + 1);
     listeners.add(l);
+    const unsubPurchases = subscribePurchases(l);
     return () => {
       listeners.delete(l);
+      unsubPurchases();
     };
   }, []);
-  return { canRequestAds, rewardedReady: isRewardedReady(), privacyRequired };
-}
-
-/** Bannière discrète (accueil uniquement, jamais pendant une question). */
-export function AdBanner() {
-  const { canRequestAds: ok } = useAdsState();
-  if (!ok) return null;
-  return React.createElement(
-    View,
-    { style: { alignItems: 'center', paddingTop: 4 } },
-    React.createElement(BannerAd, { unitId: UNITS.banner, size: BannerAdSize.ANCHORED_ADAPTIVE_BANNER }),
-  );
+  return { canRequestAds: canRequestAds && !isAdsRemoved(), rewardedReady: isRewardedReady(), privacyRequired };
 }

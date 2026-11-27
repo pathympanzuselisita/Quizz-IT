@@ -82,9 +82,15 @@ Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont d�
 
 ## Publicités (Google AdMob)
 - Intégrées avec `react-native-google-mobile-ads` : consentement RGPD (formulaire Google) au premier lancement, fenêtre de suivi Apple sur iPhone, puis :
-  - une pub plein écran entre deux parties, au plus toutes les 3 parties et 90 s d'écart (jamais pendant une question) ;
+  - une pub plein écran entre deux parties, au plus toutes les 2 parties et 90 s d'écart (jamais pendant une question) ;
   - une vidéo facultative « +XP » sur les écrans de résultat (double l'XP de la partie) ;
-  - une bannière en bas de l'accueil ;
   - « Gérer mes choix publicitaires » dans le profil quand la loi l'exige.
 - **Actuellement en mode TEST** (identifiants de test officiels de Google). Pour passer en vrai : remplace les identifiants d'app dans `app.json` et ceux des emplacements dans `src/ads/adConfig.ts`, puis `USE_TEST_ADS = false`.
 - Les pubs n'existent pas dans Expo Go ni sur le web : il faut une version compilée (`eas build --profile development`).
+
+## Achat « Supprimer les pubs »
+- Achat unique (non consommable) via `expo-iap`, identifiant `quizzit_remove_ads` (`src/purchases/purchasesConfig.ts`).
+- Crée ce produit avec **exactement** cet identifiant dans la Play Console (Monétiser → Produits intégrés) et dans App Store Connect (Achats intégrés → Non consommable), et fixes-y le prix : l'app affiche celui de la boutique.
+- Une fois acheté : plus aucune pub ni demande de consentement, et le bonus d'XP est offert sans vidéo. L'achat est mémorisé sur le téléphone, restauré automatiquement à la réinstallation, et via « Restaurer mes achats » dans le profil (exigé par Apple).
+- Le bouton n'apparaît que sur une version compilée de l'app, une fois le produit créé dans la boutique.
+- Logique testée avec une fausse boutique : `npm run test:achats`.

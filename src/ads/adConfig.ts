@@ -15,16 +15,14 @@ export const REAL_AD_UNITS = {
   android: {
     interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
     rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
-    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
   },
   ios: {
     interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
     rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
-    banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
   },
 };
 
-/** Une pub plein écran au plus toutes les N parties terminées… */
-export const INTERSTITIAL_EVERY_N_GAMES = 3;
+/** Une pub plein écran au plus toutes les N parties terminées (jamais plus souvent)… */
+export const INTERSTITIAL_EVERY_N_GAMES = 2;
 /** …et jamais deux pubs plein écran à moins de 90 secondes d'écart. */
 export const MIN_SECONDS_BETWEEN_FULLSCREEN_ADS = 90;
