@@ -1,10 +1,10 @@
 export const colors = {
-  bg: '#1B1037',
-  bgSoft: '#2A1A55',
-  card: '#3A2672',
+  bg: '#0D1B34',
+  bgSoft: '#15284A',
+  card: '#1E3765',
   primary: '#FFC93C',
   text: '#FFFFFF',
-  textDim: '#B9A9E6',
+  textDim: '#A7B9DC',
   good: '#2ECC71',
   bad: '#E74C3C',
   // Couleurs d'accent propres à Quizz It (joueurs, boutons)
