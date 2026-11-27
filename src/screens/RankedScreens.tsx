@@ -56,7 +56,7 @@ export function RankedHubScreen({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
-      <Text style={styles.h1}>🏅 Classé</Text>
+      <Text style={styles.h1}>Classé</Text>
       <View style={styles.card}>
         <RankBadge rp={profile.rp} />
         <Text style={styles.rp}>{profile.rp} PC</Text>
@@ -446,7 +446,7 @@ const styles = scaledStyles({
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   h2: { color: colors.text, fontSize: 20, fontWeight: '900', marginTop: 24, marginBottom: 8 },
   dim: { color: colors.textDim, fontSize: 14 },
-  card: { backgroundColor: colors.card, borderRadius: 20, padding: 20, alignItems: 'center', marginBottom: 16 },
+  card: { backgroundColor: colors.card, borderRadius: 20, padding: 20, alignItems: 'center', marginBottom: 16 , shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, elevation: 6 },
   badge: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, borderWidth: 4, shadowOpacity: 0.8, shadowRadius: 14, elevation: 8 },
   badgeBig: { width: 110, height: 110, borderRadius: 55 },
   badgeSmall: { width: 60, height: 60, borderRadius: 30, borderWidth: 3 },

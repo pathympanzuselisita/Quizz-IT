@@ -4,12 +4,14 @@ import * as Haptics from 'expo-haptics';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, makeBot, QUESTION_TIME_MS, REVEAL_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
-import { AnswerButton, AnswerState, PopText, TimerBar } from '../components/ui';
+import { AnswerButton, AnswerState, PopText, QuestionCard, TimerBar } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 import { CountUp, FadeIn } from '../components/anim';
 
 type Props = {
   categoryId: string;
   playerName: string;
+  playerUid?: string;
   withBot: boolean;
   count?: number;
   botConfig?: { name?: string; accuracy: number; minThinkMs: number; maxThinkMs: number };
@@ -17,7 +19,7 @@ type Props = {
   onQuit: () => void;
 };
 
-export default function GameScreen({ categoryId, playerName, withBot, count, botConfig, onFinish, onQuit }: Props) {
+export default function GameScreen({ categoryId, playerName, playerUid, withBot, count, botConfig, onFinish, onQuit }: Props) {
   const total = count ?? (withBot ? 7 : 10);
   const questions = useMemo(() => drawQuestions(categoryId, total), [categoryId, total]);
   const category = getCategory(categoryId);
@@ -123,27 +125,34 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.player}>
-          <Text style={styles.name} numberOfLines={1}>{playerName}</Text>
-          <CountUp style={styles.score} value={scores.me} duration={500} />
-          {lastGain && lastGain.me > 0 ? <PopText text={`+${lastGain.me}`} color={colors.good} /> : null}
+        <View style={styles.playerCard}>
+          <Avatar uid={playerUid} name={playerName} size={38} />
+          <View style={{ marginLeft: sz(8), flexShrink: 1 }}>
+            <Text style={styles.name} numberOfLines={1}>{playerName}</Text>
+            <CountUp style={styles.score} value={scores.me} duration={500} />
+          </View>
+          {lastGain && lastGain.me > 0 ? <View style={styles.gain}><PopText text={`+${lastGain.me}`} color={colors.good} /></View> : null}
         </View>
-        <View style={styles.center}>
-          <Text style={styles.round}>{index + 1}/{questions.length}</Text>
-          <Text style={styles.cat}>{category.emoji} {category.name}</Text>
-          {isLast ? <Text style={styles.double}>POINTS x2</Text> : null}
+        <View style={styles.roundBubble} accessibilityLabel={`Question ${index + 1} sur ${questions.length}`}>
+          <Text style={styles.round}>{index + 1}</Text>
+          <Text style={styles.roundOf}>/{questions.length}</Text>
         </View>
         {withBot ? (
-          <View style={[styles.player, { alignItems: 'flex-end' }]}>
-            <Text style={styles.name} numberOfLines={1}>{bot.name}</Text>
-            <CountUp style={styles.score} value={scores.bot} duration={500} />
-            {lastGain && lastGain.bot > 0 ? <PopText text={`+${lastGain.bot}`} color={colors.good} /> : null}
-            {phase === 'question' && botAnswer !== null ? <Text style={styles.answered}>a répondu ✓</Text> : null}
+          <View style={[styles.playerCard, styles.playerRight]}>
+            <View style={{ marginRight: sz(8), alignItems: 'flex-end', flexShrink: 1 }}>
+              <Text style={styles.name} numberOfLines={1}>{bot.name}</Text>
+              <CountUp style={styles.score} value={scores.bot} duration={500} />
+            </View>
+            <Avatar name={bot.name} size={38} />
+            {phase === 'question' && botAnswer !== null ? <View style={styles.answeredDot} /> : null}
+            {lastGain && lastGain.bot > 0 ? <View style={[styles.gain, { left: undefined, right: sz(4) }]}><PopText text={`+${lastGain.bot}`} color={colors.good} /></View> : null}
           </View>
         ) : (
-          <View style={[styles.player, { alignItems: 'flex-end' }]}>
-            <Text style={styles.name}>Bonnes rép.</Text>
-            <CountUp style={styles.score} value={scores.correct} duration={300} />
+          <View style={[styles.playerCard, styles.playerRight]}>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={styles.name}>Bonnes rép.</Text>
+              <CountUp style={styles.score} value={scores.correct} duration={300} />
+            </View>
           </View>
         )}
       </View>
@@ -151,9 +160,11 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
       <TimerBar progress={phase === 'question' ? progress : 0} />
 
       <FadeIn key={String(index)} from="scale">
-        <View style={styles.questionBox}>
-          <Text style={styles.question}>{q.q}</Text>
-        </View>
+        <QuestionCard
+          text={q.q}
+          tag={isLast ? 'DERNIÈRE QUESTION · POINTS x2' : category.name.toUpperCase()}
+          tagIcon={isLast ? 'star' : 'pricetag'}
+        />
       </FadeIn>
 
       <View>
@@ -169,23 +180,15 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
 
 const styles = scaledStyles({
   container: { flex: 1, padding: 16 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 90 },
-  player: { flex: 1 },
-  center: { alignItems: 'center', flex: 1 },
-  name: { color: colors.textDim, fontSize: 14, fontWeight: '700' },
-  score: { color: colors.text, fontSize: 34, fontWeight: '900' },
-  answered: { color: colors.good, fontSize: 12, fontWeight: '700' },
-  round: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  cat: { color: colors.textDim, fontSize: 13, marginTop: 2 },
-  double: { color: colors.primary, fontSize: 13, fontWeight: '900', marginTop: 4 },
-  questionBox: {
-    backgroundColor: colors.card,
-    borderRadius: 18,
-    padding: 22,
-    minHeight: 150,
-    justifyContent: 'center',
-    marginBottom: 14,
-  },
-  question: { color: colors.text, fontSize: 21, fontWeight: '800', textAlign: 'center', lineHeight: 28 },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  playerCard: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 18, padding: 8, borderWidth: 1, borderColor: colors.border },
+  playerRight: { justifyContent: 'flex-end' },
+  name: { color: colors.textDim, fontSize: 12, fontWeight: '800' },
+  score: { color: colors.text, fontSize: 24, fontWeight: '900', lineHeight: 28 },
+  gain: { position: 'absolute', top: -14, left: 50 },
+  answeredDot: { position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 6, backgroundColor: colors.good, borderWidth: 2, borderColor: colors.bg },
+  roundBubble: { flexDirection: 'row', alignItems: 'baseline', marginHorizontal: 8, backgroundColor: colors.primary, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6 },
+  round: { color: colors.bg, fontSize: 20, fontWeight: '900' },
+  roundOf: { color: colors.bg, fontSize: 12, fontWeight: '800', opacity: 0.7 },
   quit: { color: colors.textDim, textAlign: 'center', marginTop: 'auto', paddingVertical: 12 },
 });

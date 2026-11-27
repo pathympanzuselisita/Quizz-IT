@@ -19,6 +19,10 @@ import { recordRankedResult } from './src/online/account';
 import { initAds, onGameFinished } from './src/ads/ads';
 import { initPurchases } from './src/purchases/purchases';
 import { ScreenTransition } from './src/components/anim';
+import { Background } from './src/components/Background';
+import { useFonts } from 'expo-font';
+import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
+import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { SocialProvider, useSocial } from './src/online/SocialContext';
 import { InviteBanner } from './src/components/InviteBanner';
 import { ProfileSetup } from './src/components/ProfileEditors';
@@ -34,9 +38,17 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [gameKey, setGameKey] = useState(0);
   const account = useAccount();
+  const [fontsLoaded] = useFonts({
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_900Black,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
+  });
 
   // Masque l'écran de démarrage dès que l'app est prête, ou après 3 s au plus
-  const appReady = !!profile && account.status !== 'loading';
+  const appReady = !!profile && account.status !== 'loading' && fontsLoaded;
   useEffect(() => {
     if (appReady) SplashScreen.hideAsync().catch(() => {});
   }, [appReady]);
@@ -90,7 +102,7 @@ export default function App() {
     return () => sub.remove();
   }, [screen, home]);
 
-  if (!profile || account.status === 'loading') {
+  if (!profile || account.status === 'loading' || !fontsLoaded) {
     return (
       <View style={[styles.root, { justifyContent: 'center' }]}>
         <ActivityIndicator color={colors.primary} size="large" />
@@ -102,6 +114,7 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.root}>
+          <Background />
           <StatusBar style="light" />
           <WelcomeScreen suggested={profile.name} />
         </SafeAreaView>
@@ -114,6 +127,7 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.root}>
+          <Background />
           <StatusBar style="light" />
           <ProfileSetup uid={account.user.uid} name={account.cloud.name} onDone={() => updateProfile((p) => ({ ...p, setupDone: true }))} />
         </SafeAreaView>
@@ -163,6 +177,7 @@ export default function App() {
           key={gameKey}
           categoryId={s.categoryId}
           playerName={profile.name}
+          playerUid={account.status === 'ready' ? account.user.uid : undefined}
           withBot={s.name === 'duel'}
           onQuit={home}
           onFinish={async (r) => {
@@ -345,6 +360,7 @@ export default function App() {
     <SafeAreaProvider>
       <SocialProvider uid={account.status === 'ready' ? account.user.uid : undefined} name={profile.name}>
         <SafeAreaView style={styles.root}>
+          <Background />
           <StatusBar style="light" />
           <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
           {!inGame ? <InviteBanner onJoin={(inv) => replay({ name: 'online', joinCode: inv.code })} /> : null}

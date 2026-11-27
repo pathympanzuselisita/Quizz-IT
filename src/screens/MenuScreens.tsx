@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { categories, getCategory, MIX_ID } from '../data/questions';
 import { levelFromXp } from '../storage';
 import { rankFromRp } from '../ranked';
-import { colors, scaledStyles, sz } from '../theme';
+import { colors, scaledStyles, shade, sz, Variant, variants } from '../theme';
 import { Profile } from '../types';
-import { BigButton } from '../components/ui';
+import { BigButton, Card, IconName, Pill } from '../components/ui';
 import { Confetti, CountUp, FadeIn, Pulse, stagger } from '../components/anim';
 import { RewardButton } from '../ads/RewardButton';
 import { RemoveAdsCard } from '../purchases/RemoveAdsCard';
@@ -40,56 +42,147 @@ export function HomeScreen({
 }) {
   const lvl = levelFromXp(profile.xp);
   const rank = rankFromRp(profile.rp);
+  const modes: { title: string; sub: string; icon: IconName; variant: Variant; onPress: () => void }[] = [
+    { title: 'En ligne', sub: 'Avec tes amis', icon: 'globe-outline', variant: 'pink', onPress: onOnline },
+    { title: 'Duel', sub: '1 contre 1', icon: 'flash', variant: 'gold', onPress: onDuel },
+    { title: 'Solo', sub: 'Entraînement', icon: 'school', variant: 'sky', onPress: onSolo },
+    { title: 'Soirée', sub: '2 à 8 joueurs', icon: 'people', variant: 'teal', onPress: onParty },
+  ];
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <FadeIn from="top" distance={24}>
-        <Text style={styles.logo}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
-        <Text style={styles.tagline}>Défie tes amis, prouve que tu sais tout !</Text>
+      {/* En-tête : marque + profil */}
+      <FadeIn from="top" distance={20}>
+        <View style={styles.topBar}>
+          <Image source={require('../../assets/icon.png')} style={styles.brandIcon} />
+          <Text style={styles.brand}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
+          <View style={{ flex: 1 }} />
+          <Pressable onPress={onProfile} style={styles.profileChip} accessibilityLabel="Mon profil">
+            <Avatar uid={myUid} name={profile.name} size={34} />
+            <View style={{ marginLeft: sz(8), maxWidth: sz(110) }}>
+              <Text style={styles.chipName} numberOfLines={1}>{profile.name}</Text>
+              <Text style={styles.chipLevel}>Niv. {lvl.level}</Text>
+            </View>
+          </Pressable>
+        </View>
+        <View style={styles.xpRow}>
+          <View style={styles.xpTrack}>
+            <LinearGradient colors={['#FFE08A', '#FFB21E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.xpFill, { width: `${Math.max(4, lvl.progress * 100)}%` }]} />
+          </View>
+          <Text style={styles.xpText}>{lvl.current}/{lvl.need} XP</Text>
+        </View>
       </FadeIn>
 
+      {/* Carte principale : mode classé */}
       <FadeIn delay={stagger(1)}>
-      <Pressable style={styles.profileCard} onPress={onProfile}>
-        <View style={{ marginRight: 14 }}><Avatar uid={myUid} name={profile.name} size={54} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.profileName}>{profile.name}</Text>
-          <Text style={styles.dim}>Niveau {lvl.level} · {profile.wins} victoires</Text>
-          <View style={styles.xpTrack}><View style={[styles.xpFill, { width: `${lvl.progress * 100}%` }]} /></View>
-        </View>
-        <Text style={styles.dim}>›</Text>
-      </Pressable>
+        <Pressable onPress={onRanked} accessibilityLabel="Mode classé">
+          <LinearGradient colors={[rank.tier.color + 'EE', '#1B2E61']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+            <Ionicons name="trophy" size={sz(150)} color="rgba(255,255,255,0.07)" style={styles.heroDeco} />
+            <View style={{ flex: 1 }}>
+              <Pill icon="ribbon" label="MODE CLASSÉ" color="#fff" />
+              <Text style={styles.heroRank}>{rank.label}</Text>
+              <Text style={styles.heroPc}>{profile.rp} PC{rank.toNext !== null ? ` · encore ${rank.toNext} pour monter` : ''}</Text>
+              <View style={styles.heroTrack}>
+                <View style={[styles.heroFill, { width: `${Math.max(4, rank.progress * 100)}%` }]} />
+              </View>
+            </View>
+            <View style={styles.heroBadge}>
+              <Text style={{ fontSize: sz(46) }}>{rank.tier.emoji}</Text>
+            </View>
+          </LinearGradient>
+        </Pressable>
+        <Pulse>
+          <BigButton label="Jouer en classé" icon="flash" onPress={onRanked} style={{ marginTop: sz(10) }} />
+        </Pulse>
       </FadeIn>
 
-      <FadeIn delay={stagger(2)}>
-      <Pressable style={[styles.rankedCard, { borderColor: rank.tier.color }]} onPress={onRanked}>
-        <Text style={styles.rankedEmoji}>{rank.tier.emoji}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.rankedTitle}>Mode classé</Text>
-          <Text style={[styles.dim, { color: rank.tier.color, fontWeight: '800' }]}>{rank.label} · {profile.rp} PC</Text>
-        </View>
-        <Pulse><Text style={styles.rankedGo}>JOUER ›</Text></Pulse>
-      </Pressable>
-      </FadeIn>
-      <FadeIn delay={stagger(3)}>
+      {/* Grille des modes */}
+      <Text style={styles.section}>Modes de jeu</Text>
+      <View style={styles.grid}>
+        {modes.map((m, i) => (
+          <FadeIn key={m.title} from="scale" delay={stagger(2 + i, 60)} style={styles.modeCell}>
+            <ModeTile {...m} />
+          </FadeIn>
+        ))}
+      </View>
+
+      <FadeIn delay={stagger(7)}>
         <View style={styles.duo}>
-          <BigButton label="🌍  Classement" onPress={onLeaderboard} color={colors.card} textColor="#fff" style={{ flex: 1 }} />
+          <BigButton label="Classement" icon="trophy" variant="navy" small onPress={onLeaderboard} style={{ flex: 1 }} />
           <View style={{ flex: 1 }}>
-            <BigButton label="👥  Amis" onPress={onFriends} color={colors.card} textColor="#fff" />
+            <BigButton label="Amis" icon="people" variant="navy" small onPress={onFriends} />
             {friendsBadge > 0 ? (
               <View style={styles.badge}><Text style={styles.badgeText}>{friendsBadge}</Text></View>
             ) : null}
           </View>
         </View>
       </FadeIn>
-      <FadeIn delay={stagger(4)}><BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.accents[1]} textColor={colors.bg} /></FadeIn>
-      <FadeIn delay={stagger(5)}><BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} /></FadeIn>
-      <FadeIn delay={stagger(6)}><BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} /></FadeIn>
-      <FadeIn delay={stagger(7)}><BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.accents[0]} textColor={colors.bg} /></FadeIn>
       <FadeIn delay={stagger(8)}><RemoveAdsCard variant="compact" /></FadeIn>
     </ScrollView>
   );
 }
 
+/** Tuile de mode : dégradé, icône dans une pastille, grande icône décorative en fond. */
+function ModeTile({ title, sub, icon, variant, onPress }: { title: string; sub: string; icon: IconName; variant: Variant; onPress: () => void }) {
+  const v = variants[variant];
+  const [down, setDown] = useState(false);
+  return (
+    <Pressable onPress={onPress} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={title}>
+      <View style={[styles.tileEdge, { backgroundColor: v.edge }]}>
+        <LinearGradient colors={v.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { transform: [{ translateY: down ? 0 : -sz(5) }] }]}>
+          <Ionicons name={icon} size={sz(88)} color="rgba(255,255,255,0.18)" style={styles.tileDeco} />
+          <View style={[styles.tileIcon, { backgroundColor: 'rgba(255,255,255,0.28)' }]}>
+            <Ionicons name={icon} size={sz(22)} color={v.text} />
+          </View>
+          <View>
+            <Text style={[styles.tileTitle, { color: v.text }]}>{title}</Text>
+            <Text style={[styles.tileSub, { color: v.text }]}>{sub}</Text>
+          </View>
+        </LinearGradient>
+      </View>
+    </Pressable>
+  );
+}
+
 /* ---------------- Choix de catégorie ---------------- */
+
+const CATEGORY_ICONS: Record<string, IconName> = {
+  mix: 'shuffle',
+  culture: 'bulb',
+  geo: 'earth',
+  histoire: 'hourglass',
+  sciences: 'flask',
+  sport: 'football',
+  cinema: 'film',
+  musique: 'musical-notes',
+  jeux: 'game-controller',
+};
+
+/** Tuile de thème : dégradé de sa couleur, relief, icône et grande icône décorative. */
+function CategoryTile({ name, icon, color, best, onPress }: { name: string; icon: IconName; color: string; best?: number; onPress: () => void }) {
+  const [down, setDown] = useState(false);
+  return (
+    <Pressable onPress={onPress} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={name}>
+      <View style={[styles.tileEdge, { backgroundColor: shade(color, -0.45) }]}>
+        <LinearGradient
+          colors={[shade(color, 0.18), shade(color, -0.12)]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.catTile, { transform: [{ translateY: down ? 0 : -sz(5) }] }]}
+        >
+          <Ionicons name={icon} size={sz(96)} color="rgba(255,255,255,0.16)" style={styles.tileDeco} />
+          <View style={styles.catIcon}>
+            <Ionicons name={icon} size={sz(24)} color="#fff" />
+          </View>
+          <View>
+            <Text style={styles.catName}>{name}</Text>
+            {best ? <Text style={styles.catBest}>Record : {best} pts</Text> : <Text style={styles.catBest}>50 questions</Text>}
+          </View>
+        </LinearGradient>
+      </View>
+    </Pressable>
+  );
+}
+
 
 export function CategoryScreen({
   title,
@@ -110,14 +203,13 @@ export function CategoryScreen({
       <View style={styles.grid}>
         {all.map((c, i) => (
           <FadeIn key={c.id} from="scale" delay={stagger(i, 45)} style={styles.catCell}>
-          <Pressable
-            onPress={() => onPick(c.id)}
-            style={({ pressed }) => [styles.catTile, { backgroundColor: c.color, transform: [{ scale: pressed ? 0.96 : 1 }] }]}
-          >
-            <Text style={styles.catEmoji}>{c.emoji}</Text>
-            <Text style={styles.catName}>{c.name}</Text>
-            {profile?.bestByCategory[c.id] ? <Text style={styles.catBest}>Record : {profile.bestByCategory[c.id]}</Text> : null}
-          </Pressable>
+            <CategoryTile
+              name={c.name}
+              icon={CATEGORY_ICONS[c.id] ?? 'help-circle'}
+              color={c.color}
+              best={profile?.bestByCategory[c.id]}
+              onPress={() => onPick(c.id)}
+            />
           </FadeIn>
         ))}
       </View>
@@ -154,10 +246,13 @@ export function ResultScreen({
         <Text style={styles.resultSub}>{subtitle}</Text>
       </FadeIn>
       <FadeIn delay={stagger(2, 80)}>
-        <View style={styles.resultCard}>
+        <Card style={styles.resultCard} glow="rgba(255,201,60,0.45)">
           {lines.map((l) => <Text key={l} style={styles.resultLine}>{l}</Text>)}
-          <CountUp style={[styles.resultLine, { color: colors.primary }]} from={0} value={xpGained} prefix="+" suffix=" XP" duration={900} />
-        </View>
+          <View style={styles.xpBadge}>
+            <Ionicons name="star" size={sz(18)} color={colors.bg} />
+            <CountUp style={styles.xpBadgeText} from={0} value={xpGained} prefix="+" suffix=" XP" duration={900} />
+          </View>
+        </Card>
       </FadeIn>
       <FadeIn delay={stagger(4, 80)}>
         {onBonusXp ? <RewardButton xp={xpGained} onReward={onBonusXp} /> : null}
@@ -209,16 +304,33 @@ export function PartySetupScreen({ onStart, onBack }: { onStart: (players: strin
 }
 
 const styles = scaledStyles({
+  topBar: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  brandIcon: { width: 36, height: 36, borderRadius: 10, marginRight: 8 },
+  brand: { color: colors.text, fontSize: 26, fontWeight: '900' },
+  profileChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 24, paddingVertical: 4, paddingLeft: 4, paddingRight: 12, borderWidth: 1, borderColor: colors.border },
+  chipName: { color: colors.text, fontSize: 14, fontWeight: '800' },
+  chipLevel: { color: colors.primary, fontSize: 11, fontWeight: '800' },
+  xpRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 16 },
+  xpTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  xpFill: { height: '100%', borderRadius: 5 },
+  xpText: { color: colors.textDim, fontSize: 12, fontWeight: '800', marginLeft: 10 },
+  hero: { borderRadius: 24, padding: 18, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', minHeight: 150 },
+  heroDeco: { position: 'absolute', right: -20, bottom: -30 },
+  heroRank: { color: '#fff', fontSize: 32, fontWeight: '900', marginTop: 8 },
+  heroPc: { color: 'rgba(255,255,255,0.85)', fontSize: 13, fontWeight: '700', marginTop: 2 },
+  heroTrack: { height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.25)', marginTop: 12, overflow: 'hidden', marginRight: 12 },
+  heroFill: { height: '100%', borderRadius: 4, backgroundColor: '#fff' },
+  heroBadge: { width: 86, height: 86, borderRadius: 43, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)' },
+  section: { color: colors.textDim, fontSize: 13, fontWeight: '900', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 22, marginBottom: 10 },
+  modeCell: { width: '48%', marginBottom: 14 },
+  tileEdge: { borderRadius: 22 },
+  tile: { borderRadius: 22, padding: 14, height: 132, justifyContent: 'space-between', overflow: 'hidden' },
+  tileDeco: { position: 'absolute', right: -14, bottom: -14 },
+  tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tileTitle: { fontSize: 22, fontWeight: '900' },
+  tileSub: { fontSize: 13, fontWeight: '700', opacity: 0.8 },
   container: { padding: 16, paddingBottom: 40 },
-  logo: { color: colors.text, fontSize: 52, fontWeight: '900', textAlign: 'center', marginTop: 30 },
-  tagline: { color: colors.textDim, textAlign: 'center', marginBottom: 28, fontSize: 15 },
-  profileCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 18, padding: 14, marginBottom: 20 },
-  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
-  avatarText: { fontSize: 26, fontWeight: '900', color: colors.bg },
-  profileName: { color: colors.text, fontSize: 19, fontWeight: '800' },
   dim: { color: colors.textDim, fontSize: 14 },
-  xpTrack: { height: 8, backgroundColor: colors.bgSoft, borderRadius: 4, marginTop: 8, overflow: 'hidden' },
-  xpFill: { height: '100%', backgroundColor: colors.primary },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },
   duo: { flexDirection: 'row', gap: 10 },
   badge: { position: 'absolute', top: 0, right: 2, backgroundColor: colors.accents[1], borderRadius: 11, minWidth: 22, height: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
@@ -229,14 +341,16 @@ const styles = scaledStyles({
   rankedGo: { color: colors.primary, fontWeight: '900', fontSize: 15 },
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  catCell: { width: '48%', marginBottom: 12 },
-  catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 18, padding: 14, justifyContent: 'flex-end' },
-  catEmoji: { fontSize: 38, position: 'absolute', top: 12, left: 14 },
-  catName: { color: '#fff', fontSize: 18, fontWeight: '900' },
-  catBest: { color: '#ffffffcc', fontSize: 12, fontWeight: '700' },
+  catCell: { width: '48%', marginBottom: 14 },
+  catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 22, padding: 14, justifyContent: 'space-between', overflow: 'hidden' },
+  catIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  catName: { color: '#fff', fontSize: 20, fontWeight: '900' },
+  catBest: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700' },
   resultTitle: { color: colors.text, fontSize: 40, fontWeight: '900', textAlign: 'center' },
   resultSub: { color: colors.textDim, fontSize: 18, textAlign: 'center', marginBottom: 20 },
-  resultCard: { backgroundColor: colors.card, borderRadius: 18, padding: 20, marginBottom: 20 },
+  resultCard: { marginBottom: 20, alignItems: 'center' },
+  xpBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6, marginTop: 10, gap: 6 },
+  xpBadgeText: { color: colors.bg, fontSize: 18, fontWeight: '900' },
   resultLine: { color: colors.text, fontSize: 18, fontWeight: '700', textAlign: 'center', marginVertical: 4 },
   playerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 6 },
   dot: { width: 14, height: 14, borderRadius: 7, marginRight: 10 },

@@ -379,7 +379,7 @@ export function LeaderboardScreen({ account, onBack }: { account: AccountState; 
     <View style={{ flex: 1 }}>
       <View style={styles.lbHeader}>
         <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
-        <Text style={styles.h1}>🌍 Classement mondial</Text>
+        <Text style={styles.h1}>Classement mondial</Text>
         <Text style={styles.dim}>Top {LEADERBOARD_SIZE} des joueurs classés · tire pour actualiser</Text>
       </View>
       {rows === null && !error ? <ActivityIndicator color={colors.primary} size="large" style={{ marginTop: 40 }} /> : null}

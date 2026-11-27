@@ -1,35 +1,157 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, Text, View, ViewStyle } from 'react-native';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { NATIVE } from './anim';
-import { answerLetters, colors, scaledStyles, sz } from '../theme';
+import { answerLetters, colors, scaledStyles, sz, Variant, variantFor, variants } from '../theme';
 
+export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/**
+ * Les anciens libellés commençaient par un emoji (« 🌍  Classement »).
+ * On les remplace automatiquement par une vraie icône vectorielle, plus nette et plus « premium ».
+ */
+const EMOJI_ICONS: Record<string, IconName> = {
+  '⚔️': 'flash',
+  '🌍': 'trophy',
+  '🌐': 'globe-outline',
+  '🎯': 'school',
+  '🎉': 'people',
+  '🎬': 'play-circle',
+  '🎁': 'gift',
+  '🚫': 'ban',
+  '🔒': 'lock-closed',
+  '➕': 'person-add',
+  '👥': 'people',
+};
+function splitIcon(label: string): { icon?: IconName; text: string } {
+  for (const [emoji, icon] of Object.entries(EMOJI_ICONS)) {
+    if (label.startsWith(emoji)) return { icon, text: label.slice(emoji.length).trim() };
+  }
+  return { text: label };
+}
+
+const EDGE = 5; // épaisseur du relief
+
+/** Bouton « 3D » : dégradé, bord épais plus sombre, et il s'enfonce quand on appuie. */
 export function BigButton({
   label,
   onPress,
-  color = colors.primary,
-  textColor = colors.bg,
+  color,
+  textColor,
+  variant,
+  icon,
   style,
   disabled,
+  small,
 }: {
   label: string;
   onPress: () => void;
+  /** Ancienne API (couleur pleine) : convertie automatiquement en variante. */
   color?: string;
   textColor?: string;
-  style?: ViewStyle;
+  variant?: Variant;
+  icon?: IconName;
+  style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  small?: boolean;
 }) {
+  // Désactivé : bleu nuit atténué plutôt qu'une couleur vive délavée
+  const v = variants[disabled ? 'navy' : variant ?? variantFor(color)];
+  const { icon: autoIcon, text } = splitIcon(label);
+  const ic = icon ?? autoIcon;
+  const fg = disabled ? colors.textDim : textColor && textColor !== colors.bg && textColor !== '#fff' && textColor !== colors.text ? textColor : v.text;
+  const [down, setDown] = useState(false);
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.big,
-        { backgroundColor: color, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
-        style,
-      ]}
+      onPressIn={() => setDown(true)}
+      onPressOut={() => setDown(false)}
+      style={[styles.bigWrap, { opacity: disabled ? 0.7 : 1 }, style]}
+      accessibilityRole="button"
+      accessibilityLabel={text}
     >
-      <Text style={[styles.bigText, { color: textColor }]}>{label}</Text>
+      <View style={[styles.bigEdge, { backgroundColor: v.edge, borderRadius: sz(small ? 14 : 18) }]}>
+        <LinearGradient
+          colors={v.grad}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[
+            styles.big,
+            small && styles.bigSmall,
+            { borderRadius: sz(small ? 14 : 18), transform: [{ translateY: down ? 0 : -sz(EDGE) }] },
+          ]}
+        >
+          <View style={styles.shine} pointerEvents="none" />
+          {ic ? <Ionicons name={ic} size={sz(small ? 17 : 21)} color={fg} style={{ marginRight: sz(8) }} /> : null}
+          <Text style={[styles.bigText, small && styles.bigTextSmall, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>
+            {text}
+          </Text>
+        </LinearGradient>
+      </View>
     </Pressable>
+  );
+}
+
+/** Carte en dégradé avec un fin liseré lumineux. */
+export function Card({
+  children,
+  style,
+  variant,
+  glow,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  variant?: Variant;
+  glow?: string;
+}) {
+  const grad: [string, string] = variant ? variants[variant].grad : [colors.cardHi, colors.card];
+  return (
+    <LinearGradient
+      colors={grad}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.card, glow ? { borderColor: glow, shadowColor: glow, shadowOpacity: 0.5, shadowRadius: 18 } : null, style]}
+    >
+      {children}
+    </LinearGradient>
+  );
+}
+
+/** Icône vectorielle dans une pastille en dégradé. */
+export function IconBubble({ name, variant = 'gold', size = 44 }: { name: IconName; variant?: Variant; size?: number }) {
+  const v = variants[variant];
+  const s = sz(size);
+  return (
+    <LinearGradient colors={v.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: s, height: s, borderRadius: s / 2, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={name} size={s * 0.52} color={v.text} />
+    </LinearGradient>
+  );
+}
+
+/** Petite étiquette arrondie (catégorie, niveau…). */
+export function Pill({ icon, label, color = colors.textDim }: { icon?: IconName; label: string; color?: string }) {
+  return (
+    <View style={styles.pill}>
+      {icon ? <Ionicons name={icon} size={sz(13)} color={color} style={{ marginRight: sz(4) }} /> : null}
+      <Text style={[styles.pillText, { color }]}>{label}</Text>
+    </View>
+  );
+}
+
+/** Carte de la question : dégradé, liseré doré lumineux, étiquette (catégorie, x2…) au-dessus. */
+export function QuestionCard({ text, tag, tagIcon, highlight }: { text: string; tag?: string; tagIcon?: IconName; highlight?: string }) {
+  return (
+    <LinearGradient colors={[colors.cardHi, '#16275A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.question}>
+      <View style={styles.questionShine} pointerEvents="none" />
+      {tag ? (
+        <View style={styles.qTagRow}>
+          <Pill icon={tagIcon} label={tag} color={highlight ?? colors.primary} />
+        </View>
+      ) : null}
+      <Text style={styles.questionText}>{text}</Text>
+    </LinearGradient>
   );
 }
 
@@ -51,8 +173,9 @@ export function AnswerButton({
   /** Change à chaque nouvelle question : les réponses réapparaissent en cascade. */
   appearKey?: string | number;
 }) {
-  const bg = state === 'correct' ? colors.good : state === 'wrong' ? colors.bad : colors.card;
+  const v = variants[state === 'correct' ? 'green' : state === 'wrong' ? 'red' : 'navy'];
   const selected = state === 'selected';
+  const [down, setDown] = useState(false);
 
   // Apparition en cascade
   const appear = useRef(new Animated.Value(0)).current;
@@ -61,13 +184,13 @@ export function AnswerButton({
     Animated.spring(appear, { toValue: 1, delay: 80 + index * 70, useNativeDriver: NATIVE, damping: 15, stiffness: 160 }).start();
   }, [appearKey, index, appear]);
 
-  // Réaction à la correction : rebond si juste, tremblement si faux, léger zoom à la sélection
+  // Rebond si juste, tremblement si faux
   const scale = useRef(new Animated.Value(1)).current;
   const shake = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (state === 'correct') {
       Animated.sequence([
-        Animated.spring(scale, { toValue: 1.06, useNativeDriver: NATIVE, speed: 40, bounciness: 12 }),
+        Animated.spring(scale, { toValue: 1.05, useNativeDriver: NATIVE, speed: 40, bounciness: 12 }),
         Animated.spring(scale, { toValue: 1, useNativeDriver: NATIVE, speed: 20, bounciness: 10 }),
       ]).start();
     } else if (state === 'wrong') {
@@ -78,10 +201,12 @@ export function AnswerButton({
     }
   }, [state, selected, scale, shake]);
 
+  const pressedDown = down || selected || state === 'correct' || state === 'wrong';
+
   return (
     <Animated.View
       style={{
-        opacity: appear,
+        opacity: Animated.multiply(appear, state === 'dim' ? 0.4 : 1),
         transform: [
           { translateX: appear.interpolate({ inputRange: [0, 1], outputRange: [index % 2 ? 40 : -40, 0] }) },
           { translateX: shake.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1], outputRange: [0, -10, 9, -7, 5, -2, 0] }) },
@@ -92,40 +217,60 @@ export function AnswerButton({
       <Pressable
         onPress={onPress}
         disabled={state !== 'idle'}
-        style={({ pressed }) => [
-          styles.answer,
-          {
-            backgroundColor: bg,
-            opacity: state === 'dim' ? 0.4 : 1,
-            borderColor: selected ? colors.primary : pressed ? colors.textDim : 'transparent',
-            transform: [{ scale: pressed ? 0.97 : 1 }],
-          },
-        ]}
+        onPressIn={() => setDown(true)}
+        onPressOut={() => setDown(false)}
+        accessibilityRole="button"
+        accessibilityLabel={`Réponse ${answerLetters[index]} : ${label}`}
+        style={styles.answerWrap}
       >
-        <View style={[styles.letter, selected && { backgroundColor: colors.primary }, (state === 'correct' || state === 'wrong') && { backgroundColor: '#ffffff33' }]}>
-          <Text style={[styles.letterText, selected && { color: colors.bg }]}>{state === 'correct' ? '✓' : state === 'wrong' ? '✕' : answerLetters[index]}</Text>
+        <View style={[styles.answerEdge, { backgroundColor: selected ? '#B98200' : v.edge }]}>
+          <LinearGradient
+            colors={v.grad}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={[
+              styles.answer,
+              { borderColor: selected ? colors.primary : colors.border, transform: [{ translateY: pressedDown ? -sz(1) : -sz(4) }] },
+            ]}
+          >
+            <View
+              style={[
+                styles.letter,
+                selected && { backgroundColor: colors.primary },
+                (state === 'correct' || state === 'wrong') && { backgroundColor: 'rgba(255,255,255,0.25)' },
+              ]}
+            >
+              {state === 'correct' || state === 'wrong' ? (
+                <Ionicons name={state === 'correct' ? 'checkmark' : 'close'} size={sz(20)} color="#fff" />
+              ) : (
+                <Text style={[styles.letterText, selected && { color: colors.bg }]}>{answerLetters[index]}</Text>
+              )}
+            </View>
+            <Text style={styles.answerText}>{label}</Text>
+            {badge ? <Text style={styles.badge}>{badge}</Text> : null}
+          </LinearGradient>
         </View>
-        <Text style={styles.answerText}>{label}</Text>
-        {badge ? <Text style={styles.badge}>{badge}</Text> : null}
       </Pressable>
     </Animated.View>
   );
 }
 
-/** Barre de temps fluide qui passe du vert au jaune puis au rouge. */
+/** Barre de temps fluide en dégradé, qui passe du vert au jaune puis au rouge. */
 export function TimerBar({ progress }: { progress: number }) {
-  const v = useRef(new Animated.Value(progress)).current;
+  const val = useRef(new Animated.Value(progress)).current;
   const last = useRef(progress);
   useEffect(() => {
-    if (progress > last.current) v.setValue(progress); // nouvelle question : on repart plein
-    else Animated.timing(v, { toValue: Math.max(0, progress), duration: 110, easing: Easing.linear, useNativeDriver: false }).start();
+    if (progress > last.current) val.setValue(progress); // nouvelle question : on repart plein
+    else Animated.timing(val, { toValue: Math.max(0, progress), duration: 110, easing: Easing.linear, useNativeDriver: false }).start();
     last.current = progress;
-  }, [progress, v]);
-  const width = v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' });
-  const backgroundColor = v.interpolate({ inputRange: [0, 0.25, 0.5, 1], outputRange: [colors.bad, colors.primary, colors.good, colors.good] });
+  }, [progress, val]);
+  const width = val.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' });
+  const grad: [string, string] = progress > 0.5 ? ['#86EFAC', '#22C55E'] : progress > 0.25 ? ['#FFE08A', '#FFB21E'] : ['#FDA4AF', '#F43F5E'];
   return (
     <View style={styles.timerTrack}>
-      <Animated.View style={[styles.timerFill, { width, backgroundColor }]} />
+      <Animated.View style={[styles.timerFill, { width }]}>
+        <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1, borderRadius: sz(7) }} />
+      </Animated.View>
     </View>
   );
 }
@@ -154,34 +299,44 @@ export function PopText({ text, color }: { text: string; color: string }) {
 }
 
 const styles = scaledStyles({
+  bigWrap: { marginVertical: 7 },
+  bigEdge: { paddingTop: 0 },
   big: {
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 16,
+    minHeight: 54,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
     alignItems: 'center',
-    marginVertical: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    justifyContent: 'center',
+    flexDirection: 'row',
+    overflow: 'hidden',
   },
-  bigText: { fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
+  bigSmall: { minHeight: 42, paddingVertical: 9, paddingHorizontal: 14 },
+  shine: { position: 'absolute', top: 0, left: 0, right: 0, height: '45%', backgroundColor: 'rgba(255,255,255,0.16)', borderTopLeftRadius: 18, borderTopRightRadius: 18 },
+  bigText: { fontSize: 18, fontWeight: '900', letterSpacing: 0.3 },
+  bigTextSmall: { fontSize: 15 },
+  card: { borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  pillText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.3 },
+  answerWrap: { marginVertical: 6 },
+  answerEdge: { borderRadius: 18 },
   answer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
-    borderWidth: 3,
-    paddingVertical: 13,
-    paddingHorizontal: 13,
-    marginVertical: 5,
-    minHeight: 64,
+    borderRadius: 18,
+    borderWidth: 2,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    minHeight: 62,
   },
-  letter: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bgSoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  letter: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   letterText: { color: colors.text, fontSize: 16, fontWeight: '900' },
-  answerText: { color: '#fff', fontSize: 17, fontWeight: '700', flex: 1 },
+  answerText: { color: '#fff', fontSize: 17, fontWeight: '800', flex: 1 },
   badge: { color: '#fff', fontSize: 13, fontWeight: '800', marginLeft: 8 },
-  timerTrack: { height: 10, backgroundColor: colors.bgSoft, borderRadius: 5, overflow: 'hidden', marginVertical: 12 },
-  timerFill: { height: '100%', borderRadius: 5 },
+  timerTrack: { height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 7, overflow: 'hidden', marginVertical: 12, borderWidth: 1, borderColor: colors.border },
+  timerFill: { height: '100%', borderRadius: 7, overflow: 'hidden' },
   pop: { fontSize: 20, fontWeight: '900' },
+  question: { borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18, minHeight: 150, justifyContent: 'center', marginBottom: 12, borderWidth: 1.5, borderColor: 'rgba(255,201,60,0.35)', overflow: 'hidden', shadowColor: '#FFC93C', shadowOpacity: 0.25, shadowRadius: 16, elevation: 6 },
+  questionShine: { position: 'absolute', top: -60, left: -40, width: 220, height: 160, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.05)' },
+  qTagRow: { alignItems: 'center', marginBottom: 10 },
+  questionText: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'center', lineHeight: 29 },
 });

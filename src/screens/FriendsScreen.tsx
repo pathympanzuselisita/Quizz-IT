@@ -20,7 +20,7 @@ export function FriendsScreen({ onBack, onCreatePrivate }: { onBack: () => void;
   if (!social.enabled) {
     return (
       <View style={[styles.container, { flex: 1, justifyContent: 'center' }]}>
-        <Text style={styles.h1}>👥 Amis</Text>
+        <Text style={styles.h1}>Amis</Text>
         <Text style={styles.dim}>Connexion internet et compte requis pour ajouter des amis.</Text>
         <BigButton label="Retour" onPress={onBack} style={{ marginTop: 20 }} />
       </View>
@@ -46,7 +46,7 @@ export function FriendsScreen({ onBack, onCreatePrivate }: { onBack: () => void;
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
-      <Text style={styles.h1}>👥 Amis</Text>
+      <Text style={styles.h1}>Amis</Text>
 
       <Text style={styles.label}>Ajouter un ami</Text>
       <View style={styles.addRow}>

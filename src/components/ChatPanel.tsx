@@ -91,28 +91,37 @@ export function ChatPanel({ code, mode = 'inline' }: { code: string; mode?: 'inl
           onSubmitEditing={() => send(text)}
           returnKeyType="send"
         />
-        <Pressable style={[styles.send, !text.trim() && { opacity: 0.4 }]} disabled={!text.trim()} onPress={() => send(text)}>
+        <Pressable style={[styles.send, !text.trim() && { backgroundColor: colors.card }]} disabled={!text.trim()} onPress={() => send(text)}>
           <Text style={styles.sendText}>➤</Text>
         </Pressable>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-      <PlayerSheet
-        uid={sheet?.uid ?? null}
-        myUid={social.myUid}
-        myName={social.myName}
-        isFriend={!!sheet && social.friends.some((f) => f.uid === sheet.uid)}
-        blocked={!!sheet && social.blocked.has(sheet.uid)}
-        context={sheet?.text}
-        onClose={() => setSheet(null)}
-      />
     </View>
   );
 
-  if (mode === 'inline') return panel;
+  const sheetEl = (
+    <PlayerSheet
+      uid={sheet?.uid ?? null}
+      myUid={social.myUid}
+      myName={social.myName}
+      isFriend={!!sheet && social.friends.some((f) => f.uid === sheet.uid)}
+      blocked={!!sheet && social.blocked.has(sheet.uid)}
+      context={sheet?.text}
+      onClose={() => setSheet(null)}
+    />
+  );
+
+  if (mode === 'inline') return (
+    <>
+      {panel}
+      {sheetEl}
+    </>
+  );
 
   const unread = Math.max(0, visible.length - seen);
   return (
     <>
+      {sheetEl}
       {open ? (
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay} pointerEvents="box-none">
           <Pressable style={styles.overlayBg} onPress={() => setOpen(false)} />

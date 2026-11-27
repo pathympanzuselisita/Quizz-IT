@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, QUESTION_TIME_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
-import { AnswerButton, AnswerState, BigButton, TimerBar } from '../components/ui';
+import { AnswerButton, AnswerState, BigButton, TimerBar, QuestionCard } from '../components/ui';
 import { Confetti, FadeIn } from '../components/anim';
 
 type Props = { players: string[]; categoryId: string; onExit: (finished?: boolean) => void };
@@ -124,9 +124,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
       {phase === 'question' ? <TimerBar progress={progress} /> : <View style={{ height: sz(34) }} />}
 
       <FadeIn key={String(`${round}-${turn}`)} from="scale">
-        <View style={styles.questionBox}>
-          <Text style={styles.question}>{q.q}</Text>
-        </View>
+        <QuestionCard text={q.q} tag={isLast ? 'DERNIÈRE QUESTION · POINTS x2' : category.name.toUpperCase()} tagIcon={isLast ? 'star' : 'pricetag'} />
       </FadeIn>
 
       {q.answers.map((a, i) => (
