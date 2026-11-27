@@ -10,7 +10,7 @@
     "rooms": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('hostId').val() === auth.uid) || data.child('hostId').val() === auth.uid)",
+        ".write": "auth != null && (((!data.exists() && newData.child('hostId').val() === auth.uid) || data.child('hostId').val() === auth.uid) || (!newData.exists() && data.child('status').val() === 'closed'))",
         "players": {
           "$uid": {
             ".write": "auth != null && $uid === auth.uid && (!newData.exists() || (!data.exists() && newData.child('score').val() === 0 && root.child('rooms/' + $code + '/status').val() === 'lobby'))",
@@ -42,6 +42,13 @@
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))",
         ".validate": "newData.isString() && $name.matches(/^[a-z0-9_\\-àâäéèêëîïôöùûüç]{3,16}$/)"
+      }
+    },
+    "abandoned": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && (root.child('rooms/' + $code + '/hostId').val() === auth.uid || (!newData.exists() && (!root.child('rooms/' + $code).exists() || root.child('rooms/' + $code + '/status').val() === 'closed')))",
+        ".validate": "newData.isNumber()"
       }
     }
   }

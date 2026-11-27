@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { CloudUser, ensureSignedIn, onAccountChange, subscribeUser } from './account';
 import { isConfigured } from './firebaseConfig';
+import { cleanupAbandonedRooms } from './room';
 
 export type AccountState =
   | { status: 'off' } // Firebase non configuré : tout reste local
@@ -32,6 +33,7 @@ export function useAccount(): AccountState {
         ensureSignedIn().catch(() => setState({ status: 'offline' }));
         return;
       }
+      cleanupAbandonedRooms(); // petit ménage à l'ouverture de l'app
       unsubUser = subscribeUser(user.uid, (cloud) => {
         resolved = true;
         setState(cloud ? { status: 'ready', user, cloud } : { status: 'needsName', user });

@@ -9,6 +9,7 @@ Jeu de quiz mobile (Android / iOS) fait avec Expo + React Native.
 - Anti-triche (règles `database.rules.json`) : un joueur ne peut modifier que son propre profil, chaque match change les PC de -25 à +45 au maximum, une victoire ne peut être enregistrée que toutes les 25 s, et le record ne peut pas être gonflé.
   Limite : les matchs se jouent sur le téléphone, donc un tricheur très motivé pourrait encore monter lentement. Pour une vérification totale côté serveur, il faudra des Cloud Functions (forfait Firebase Blaze).
 - Le niveau/XP et les stats hors classé restent propres à chaque téléphone.
+- **Nettoyage des parties abandonnées** : si l'hôte se déconnecte sans quitter, Firebase ferme le salon et l'inscrit dans `abandoned`. Les joueurs suppriment ensuite ces salons fermés (à l'ouverture de l'app et à chaque création de partie), sans serveur. Les règles n'autorisent la suppression que des salons fermés, et la liste ne révèle jamais le code d'une partie en cours.
 
 ## Modes de jeu
 - **🏅 Classé** : duel de 7 questions (thèmes mélangés) contre un vrai joueur trouvé en ligne, ou un adversaire simulé de ton niveau si personne n'est disponible sous 12 s. Gagne des points de classement (PC) pour monter : Bronze → Argent → Or → Platine → Diamant → Maître → Champion (3 divisions III/II/I par rang). Abandon = défaite. Réglages dans `src/ranked.ts`.

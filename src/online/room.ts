@@ -1,6 +1,8 @@
 import { signInAnonymously } from 'firebase/auth';
 import {
   get,
+  limitToFirst,
+  query,
   onDisconnect,
   onValue,
   ref,
@@ -50,12 +52,45 @@ function randomCode() {
 }
 
 /** L'hôte crée un salon et reçoit un code à 6 chiffres. */
+/* ------------ Nettoyage des parties abandonnées ------------ */
+
+// Quand l'hôte se déconnecte sans quitter proprement, Firebase ferme le salon et l'inscrit dans
+// "abandoned". Il n'y a pas de serveur : ce sont les joueurs qui suppriment ces salons fermés,
+// à l'ouverture de l'app et à chaque création de partie. La liste ne contient jamais de partie en cours.
+const abandonedRef = (code = '') => ref(services().db, `abandoned${code ? '/' + code : ''}`);
+let lastCleanup = 0;
+
+export async function cleanupAbandonedRooms(max = 25): Promise<number> {
+  if (Date.now() - lastCleanup < 60_000) return 0; // au plus une fois par minute
+  lastCleanup = Date.now();
+  try {
+    const snap = await get(query(abandonedRef(), limitToFirst(max)));
+    const codes: string[] = [];
+    snap.forEach((c) => {
+      codes.push(c.key!);
+    });
+    let removed = 0;
+    for (const code of codes) {
+      const status = (await get(roomRef(code, 'status'))).val();
+      if (status !== null && status !== 'closed') continue; // code réutilisé par une partie en cours
+      const updates: Record<string, null> = { [`abandoned/${code}`]: null };
+      if (status === 'closed') updates[`rooms/${code}`] = null;
+      await update(ref(services().db), updates);
+      removed++;
+    }
+    return removed;
+  } catch {
+    return 0;
+  }
+}
+
 export async function createRoom(
   uid: string,
   name: string,
   categoryId: string,
   opts: { count?: number; ranked?: boolean; rp?: number } = {},
 ): Promise<string> {
+  cleanupAbandonedRooms(); // en arrière-plan
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = randomCode();
     const room: Omit<Room, 'createdAt'> & { createdAt: object } = {
@@ -71,8 +106,10 @@ export async function createRoom(
     };
     const res = await runTransaction(roomRef(code), (cur) => (cur === null ? room : undefined));
     if (res.committed) {
-      // Si l'hôte perd la connexion, le salon est fermé pour tout le monde.
+      // Si l'hôte perd la connexion, le salon est fermé pour tout le monde et marqué à nettoyer.
       onDisconnect(roomRef(code, 'status')).set('closed');
+      onDisconnect(abandonedRef(code)).set(serverTimestamp());
+      remove(abandonedRef(code)).catch(() => {}); // ancienne entrée d'un salon qui avait ce code
       return code;
     }
   }
@@ -100,6 +137,7 @@ export async function leaveRoom(code: string, uid: string, isHost: boolean) {
   try {
     if (isHost) {
       await onDisconnect(roomRef(code, 'status')).cancel();
+      await onDisconnect(abandonedRef(code)).cancel();
       await remove(roomRef(code));
     } else {
       await onDisconnect(roomRef(code, `players/${uid}`)).cancel();
