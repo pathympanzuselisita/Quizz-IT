@@ -73,7 +73,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
               <View key={pos} style={styles.podiumCol}>
                 <Text style={styles.medal}>{MEDALS[pos]}</Text>
                 <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
-                <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.answers[pos] }]}>
+                <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.medals[pos] }]}>
                   <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
                 </View>
               </View>
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   medal: { fontSize: 36 },
   podiumName: { color: colors.text, fontWeight: '800', fontSize: 16, marginVertical: 4 },
   podiumBar: { width: '100%', borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', paddingTop: 8 },
-  podiumScore: { color: '#fff', fontWeight: '900', fontSize: 20 },
+  podiumScore: { color: colors.bg, fontWeight: '900', fontSize: 20 },
   rankLine: { color: colors.text, fontSize: 16, paddingVertical: 4, textAlign: 'center' },
   quit: { color: colors.textDim, marginTop: 24, padding: 10 },
 });

@@ -54,10 +54,10 @@ export function HomeScreen({
         <Text style={styles.rankedGo}>JOUER ›</Text>
       </Pressable>
       <BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" />
-      <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.answers[0]} textColor="#fff" />
+      <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.accents[1]} textColor={colors.bg} />
       <BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} />
-      <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.answers[1]} textColor="#fff" />
-      <BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.answers[3]} textColor="#fff" />
+      <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} />
+      <BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.accents[0]} textColor={colors.bg} />
     </ScrollView>
   );
 }
@@ -146,7 +146,7 @@ export function PartySetupScreen({ onStart, onBack }: { onStart: (players: strin
       <Text style={styles.dim}>Chacun répond à son tour sur ce téléphone. Le plus rapide marque le plus de points !</Text>
       {players.map((p, i) => (
         <View key={i} style={styles.playerRow}>
-          <View style={[styles.dot, { backgroundColor: colors.answers[i % 4] }]} />
+          <View style={[styles.dot, { backgroundColor: colors.accents[i % 4] }]} />
           <TextInput
             value={p}
             onChangeText={(t) => setPlayers((prev) => prev.map((v, k) => (k === i ? t : v)))}

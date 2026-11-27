@@ -70,3 +70,8 @@ La page est dans `docs/confidentialite.html` (accueil : `docs/index.html`).
    - Suppression du compte (demandée par Google Play) : `https://<ton-compte>.github.io/<nom-du-depot>/confidentialite.html#suppression`
 
 GitHub Pages gratuit nécessite un dépôt **public** (ou un abonnement GitHub Pro pour un dépôt privé).
+
+## Icône, écran de démarrage et visuels des stores
+- Icône et écran de démarrage : `assets/` (configurés dans `app.json`, plugin `expo-splash-screen`). L'écran de démarrage reste affiché jusqu'au chargement du profil (3 s maximum).
+- Visuels Google Play : `store/play-icon-512.png`, `store/play-feature-1024x500.png`.
+- Planche de présentation : `store/planche-icone.png` ; tous les fichiers de l'icône : `store/quizz-it-icone.zip`.

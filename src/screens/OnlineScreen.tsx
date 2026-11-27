@@ -130,8 +130,8 @@ export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
         <Text style={[styles.label, { marginTop: 28 }]}>Ou</Text>
         <BigButton
           label="Créer une partie"
-          color={colors.answers[3]}
-          textColor="#fff"
+          color={colors.accents[0]}
+          textColor={colors.bg}
           disabled={!uid || busy}
           onPress={() => setStep('pick')}
         />
@@ -187,7 +187,7 @@ function Lobby({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost:
       <Text style={styles.label}>{players.length} joueur{players.length > 1 ? 's' : ''}</Text>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.chips}>
         {players.map((p, i) => (
-          <View key={p.uid} style={[styles.chip, { backgroundColor: colors.answers[i % 4] }]}>
+          <View key={p.uid} style={[styles.chip, { backgroundColor: colors.accents[i % 4] }]}>
             <Text style={styles.chipText}>{p.name}{p.uid === room.hostId ? ' 👑' : ''}{p.uid === uid ? ' (toi)' : ''}</Text>
           </View>
         ))}
@@ -336,7 +336,7 @@ function Podium({ room, uid, onExit, onGameEnd }: { room: Room; uid: string; onE
             <View key={pos} style={styles.podiumCol}>
               <Text style={styles.medal}>{MEDALS[pos]}</Text>
               <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
-              <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.answers[pos] }]}>
+              <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.medals[pos] }]}>
                 <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
               </View>
             </View>
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   bigCode: { color: colors.primary, fontSize: 56, fontWeight: '900', textAlign: 'center', letterSpacing: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   chip: { borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, margin: 4 },
-  chipText: { color: '#fff', fontWeight: '800' },
+  chipText: { color: colors.bg, fontWeight: '800' },
   waiting: { color: colors.textDim, textAlign: 'center', marginVertical: 16, fontSize: 15 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   double: { color: colors.primary, fontWeight: '900' },
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   medal: { fontSize: 36 },
   podiumName: { color: colors.text, fontWeight: '800', fontSize: 16, marginVertical: 4 },
   podiumBar: { width: '100%', borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', paddingTop: 8 },
-  podiumScore: { color: '#fff', fontWeight: '900', fontSize: 20 },
+  podiumScore: { color: colors.bg, fontWeight: '900', fontSize: 20 },
   myRank: { color: colors.primary, textAlign: 'center', fontSize: 18, fontWeight: '900', marginBottom: 10 },
   rankLine: { color: colors.text, fontSize: 16, paddingVertical: 4, textAlign: 'center' },
 });

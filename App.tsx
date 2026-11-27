@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from './src/theme';
 import { Profile, Screen } from './src/types';
@@ -16,11 +17,26 @@ import { LeaderboardScreen, ProfileScreen, WelcomeScreen } from './src/screens/A
 import { useAccount } from './src/online/useAccount';
 import { recordRankedResult } from './src/online/account';
 
+// L'écran de démarrage reste affiché jusqu'au chargement du profil (appelé hors composant, comme recommandé)
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ duration: 400, fade: true });
+const SPLASH_MAX_MS = 3000; // au-delà, on affiche l'app (avec un indicateur de chargement)
+
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [gameKey, setGameKey] = useState(0);
   const account = useAccount();
+
+  // Masque l'écran de démarrage dès que l'app est prête, ou après 3 s au plus
+  const appReady = !!profile && account.status !== 'loading';
+  useEffect(() => {
+    if (appReady) SplashScreen.hideAsync().catch(() => {});
+  }, [appReady]);
+  useEffect(() => {
+    const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), SPLASH_MAX_MS);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     loadProfile().then(setProfile);

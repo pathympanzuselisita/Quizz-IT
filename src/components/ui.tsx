@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { answerShapes, colors } from '../theme';
+import { answerLetters, colors } from '../theme';
 
 export function BigButton({
   label,
@@ -47,8 +47,8 @@ export function AnswerButton({
   onPress: () => void;
   badge?: string;
 }) {
-  const bg =
-    state === 'correct' ? colors.good : state === 'wrong' ? colors.bad : colors.answers[index];
+  const bg = state === 'correct' ? colors.good : state === 'wrong' ? colors.bad : colors.card;
+  const selected = state === 'selected';
   return (
     <Pressable
       onPress={onPress}
@@ -57,13 +57,15 @@ export function AnswerButton({
         styles.answer,
         {
           backgroundColor: bg,
-          opacity: state === 'dim' ? 0.35 : 1,
-          borderWidth: state === 'selected' ? 4 : 0,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
+          opacity: state === 'dim' ? 0.4 : 1,
+          borderColor: selected ? colors.primary : pressed ? colors.textDim : 'transparent',
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
     >
-      <Text style={styles.shape}>{answerShapes[index]}</Text>
+      <View style={[styles.letter, selected && { backgroundColor: colors.primary }, (state === 'correct' || state === 'wrong') && { backgroundColor: '#ffffff33' }]}>
+        <Text style={[styles.letterText, selected && { color: colors.bg }]}>{answerLetters[index]}</Text>
+      </View>
       <Text style={styles.answerText}>{label}</Text>
       {badge ? <Text style={styles.badge}>{badge}</Text> : null}
     </Pressable>
@@ -120,13 +122,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 14,
-    borderColor: '#fff',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
+    borderWidth: 3,
+    paddingVertical: 13,
+    paddingHorizontal: 13,
     marginVertical: 5,
     minHeight: 64,
   },
-  shape: { color: '#fff', fontSize: 22, marginRight: 14, width: 24, textAlign: 'center' },
+  letter: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bgSoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  letterText: { color: colors.text, fontSize: 16, fontWeight: '900' },
   answerText: { color: '#fff', fontSize: 17, fontWeight: '700', flex: 1 },
   badge: { color: '#fff', fontSize: 13, fontWeight: '800', marginLeft: 8 },
   timerTrack: { height: 10, backgroundColor: colors.bgSoft, borderRadius: 5, overflow: 'hidden', marginVertical: 12 },

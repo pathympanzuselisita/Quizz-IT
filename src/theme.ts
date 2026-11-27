@@ -7,8 +7,10 @@ export const colors = {
   textDim: '#B9A9E6',
   good: '#2ECC71',
   bad: '#E74C3C',
-  // Couleurs des 4 réponses (style "party")
-  answers: ['#E21B3C', '#1368CE', '#D89E00', '#26890C'],
+  // Couleurs d'accent propres à Quizz It (joueurs, boutons)
+  accents: ['#2EC4B6', '#FF5D8F', '#4CC9F0', '#FF9F1C'],
+  // Podium : or, argent, bronze
+  medals: ['#FFC93C', '#C0C7D0', '#CD7F32'],
 };
 
-export const answerShapes = ['▲', '◆', '●', '■'];
+export const answerLetters = ['A', 'B', 'C', 'D'];
