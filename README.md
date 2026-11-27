@@ -94,3 +94,11 @@ Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont d�
 - Une fois acheté : plus aucune pub ni demande de consentement, et le bonus d'XP est offert sans vidéo. L'achat est mémorisé sur le téléphone, restauré automatiquement à la réinstallation, et via « Restaurer mes achats » dans le profil (exigé par Apple).
 - Le bouton n'apparaît que sur une version compilée de l'app, une fois le produit créé dans la boutique.
 - Logique testée avec une fausse boutique : `npm run test:achats`.
+
+## Profil, amis, parties privées et chat
+- **Profil** : après le pseudo, le joueur peut ajouter une **photo** (recadrée et réduite à 160 px, ~5 Ko) et une **bio** de 80 caractères. Modifiables dans Profil.
+- **Amis** : ajout par pseudo, demandes à accepter, statut en ligne. Bouton « 👥 Amis » sur l'accueil avec une pastille quand une demande ou une invitation arrive.
+- **Parties privées** : dans la salle d'attente, « Inviter des amis » envoie une invitation ; l'ami voit un bandeau « Rejoindre » où qu'il soit dans l'app (sauf en pleine partie). Invitations valables 10 min.
+- **Chat écrit** dans les parties en ligne (salle d'attente, questions via le bouton 💬, podium), avec messages rapides. Pas de chat en mode classé.
+- **Modération** (exigée par Apple et Google) : filtre de mots et de liens (`src/online/moderation.ts`) sur le pseudo, la bio et le chat ; fiche joueur avec **Bloquer** et **Signaler**. Les signalements arrivent dans `reports` (console Firebase) : il faut les consulter et agir (supprimer un contenu ou un compte).
+- Règles de sécurité testées : `npm run test:regles` (34 cas, avec l'émulateur Firebase).

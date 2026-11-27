@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
@@ -23,6 +23,11 @@ import {
 import { AccountState } from '../online/useAccount';
 import { openPrivacyOptions, useAdsState } from '../ads/ads';
 import { RemoveAdsCard } from '../purchases/RemoveAdsCard';
+import { AvatarEditor, BioEditor } from '../components/ProfileEditors';
+import { Avatar } from '../components/Avatar';
+import { PlayerSheet } from '../components/PlayerSheet';
+import { useSocial } from '../online/SocialContext';
+import { getPublicProfile, unblockUser } from '../online/social';
 
 /* ---------------- Bienvenue : choix du pseudo ---------------- */
 
@@ -192,6 +197,7 @@ export function ProfileScreen({
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
       <Text style={styles.h1}>Mon profil</Text>
+      {ready ? <AvatarEditor uid={ready.user.uid} name={ready.cloud.name} /> : null}
 
       <Text style={styles.label}>Pseudo</Text>
       <TextInput
@@ -211,6 +217,8 @@ export function ProfileScreen({
       />
       {msg ? <Text style={[styles.error, msg.ok && { color: colors.good }]}>{msg.text}</Text> : null}
 
+      {ready ? <BioEditor initial={ready.cloud.bio ?? ''} /> : null}
+
       <View style={styles.statsGrid}>
         <Stat label="Niveau" value={lvl.level} />
         <Stat label="XP" value={profile.xp} />
@@ -221,6 +229,8 @@ export function ProfileScreen({
       </View>
 
       <RemoveAdsCard />
+
+      {ready ? <BlockedList /> : null}
 
       {ready ? (
         <View style={styles.card}>
@@ -285,6 +295,31 @@ export function ProfileScreen({
   );
 }
 
+/** Joueurs bloqués, avec « Débloquer ». */
+function BlockedList() {
+  const { blocked } = useSocial();
+  const [names, setNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    blocked.forEach((uid) => {
+      if (!names[uid]) getPublicProfile(uid).then((p) => setNames((n) => ({ ...n, [uid]: p?.name ?? 'Joueur supprimé' })));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocked]);
+  if (blocked.size === 0) return null;
+  return (
+    <View style={styles.card}>
+      <Text style={styles.h2}>Joueurs bloqués</Text>
+      {[...blocked].map((uid) => (
+        <View key={uid} style={styles.blockedRow}>
+          <Avatar uid={uid} name={names[uid] ?? '?'} size={32} />
+          <Text style={styles.blockedName}>{names[uid] ?? '…'}</Text>
+          <Text style={styles.link} onPress={() => unblockUser(uid)}>Débloquer</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function Stat({ label, value, color }: { label: string; value: string | number; color?: string }) {
   return (
     <View style={styles.stat}>
@@ -301,6 +336,8 @@ export function LeaderboardScreen({ account, onBack }: { account: AccountState; 
   const [me, setMe] = useState<{ position: number; capped: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [sheet, setSheet] = useState<string | null>(null);
+  const social = useSocial();
   const ready = account.status === 'ready' ? account : null;
   const myUid = ready?.user.uid;
   const myRp = ready?.cloud.rp;
@@ -364,7 +401,7 @@ export function LeaderboardScreen({ account, onBack }: { account: AccountState; 
             />
           }
           ListEmptyComponent={<Text style={[styles.dim, { textAlign: 'center', marginTop: 30 }]}>Personne n'a encore joué en classé. Sois le premier !</Text>}
-          renderItem={({ item }) => <Row row={item} mine={item.uid === myUid} />}
+          renderItem={({ item }) => <Row row={item} mine={item.uid === myUid} onPress={() => setSheet(item.uid)} />}
         />
       ) : null}
       {rows && !inTop ? (
@@ -377,23 +414,31 @@ export function LeaderboardScreen({ account, onBack }: { account: AccountState; 
           {ready.cloud.games === 0 ? <Text style={[styles.dim, { textAlign: 'center' }]}>Joue un match classé pour apparaître ici.</Text> : null}
         </View>
       ) : null}
+      <PlayerSheet
+        uid={sheet}
+        myUid={myUid}
+        myName={social.myName}
+        isFriend={!!sheet && social.friends.some((f) => f.uid === sheet)}
+        blocked={!!sheet && social.blocked.has(sheet)}
+        onClose={() => setSheet(null)}
+      />
     </View>
   );
 }
 
-function Row({ row, mine, positionLabel }: { row: LeaderboardRow; mine?: boolean; positionLabel?: string }) {
+function Row({ row, mine, positionLabel, onPress }: { row: LeaderboardRow; mine?: boolean; positionLabel?: string; onPress?: () => void }) {
   const r = rankFromRp(row.rp);
   const medal = ['🥇', '🥈', '🥉'][row.position - 1];
   return (
-    <View style={[styles.row, mine && { borderColor: colors.primary, borderWidth: 2 }]}>
+    <Pressable onPress={onPress} style={[styles.row, mine && { borderColor: colors.primary, borderWidth: 2 }]}>
       <Text style={styles.pos}>{positionLabel ?? medal ?? row.position}</Text>
-      <Text style={styles.rowEmoji}>{r.tier.emoji}</Text>
+      <View style={{ marginRight: 10 }}><Avatar uid={row.uid} name={row.name} size={38} /></View>
       <View style={{ flex: 1 }}>
         <Text style={[styles.rowName, mine && { color: colors.primary }]} numberOfLines={1}>{row.name}{mine ? ' (toi)' : ''}</Text>
-        <Text style={[styles.rowRank, { color: r.tier.color }]}>{r.label} · {row.wins}V {row.losses}D</Text>
+        <Text style={[styles.rowRank, { color: r.tier.color }]}>{r.tier.emoji} {r.label} · {row.wins}V {row.losses}D</Text>
       </View>
       <Text style={styles.rowRp}>{row.rp}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -420,5 +465,7 @@ const styles = scaledStyles({
   rowName: { color: colors.text, fontSize: 16, fontWeight: '800' },
   rowRank: { fontSize: 12, fontWeight: '700', marginTop: 2 },
   rowRp: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  blockedRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
+  blockedName: { color: colors.text, fontWeight: '700', flex: 1, marginLeft: 10 },
   meBar: { borderTopWidth: 1, borderTopColor: colors.card, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.bg },
 });

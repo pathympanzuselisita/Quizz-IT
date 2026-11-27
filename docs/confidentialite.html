@@ -127,9 +127,14 @@
           <tbody>
             <tr><td>Pseudo choisi</td><td>Oui</td><td>Serveur (Firebase)</td></tr>
             <tr><td>Identifiant technique de compte (généré automatiquement)</td><td>Oui</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Photo de profil (réduite à 160 × 160 pixels)</td><td>Non</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Bio courte (80 caractères maximum)</td><td>Non</td><td>Serveur (Firebase)</td></tr>
             <tr><td>Adresse email et mot de passe</td><td>Non, seulement si vous sécurisez votre compte</td><td>Serveur (Firebase Authentication). Le mot de passe est chiffré par Firebase : nous n'y avons jamais accès.</td></tr>
             <tr><td>Statistiques classées : points de classement, record, victoires, défaites, nombre de matchs, date du dernier match</td><td>Oui, si vous jouez en classé</td><td>Serveur (Firebase)</td></tr>
-            <tr><td>Données de partie en ligne : code du salon, pseudo, réponses choisies, temps de réponse, scores</td><td>Oui, pendant une partie en ligne</td><td>Serveur (Firebase), le temps de la partie</td></tr>
+            <tr><td>Liste d'amis, demandes d'ami, invitations en partie privée et joueurs bloqués</td><td>Non, seulement si vous utilisez ces fonctions</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Statut « en ligne » et heure de dernière connexion</td><td>Oui</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Données de partie en ligne : code du salon, pseudo, réponses choisies, temps de réponse, scores, messages du chat</td><td>Oui, pendant une partie en ligne</td><td>Serveur (Firebase), le temps de la partie</td></tr>
+            <tr><td>Signalements que vous envoyez (joueur signalé, motif, message concerné)</td><td>Non</td><td>Serveur (Firebase), lisibles uniquement par l'équipe de modération</td></tr>
             <tr><td>Identifiant publicitaire de l'appareil, adresse IP, informations techniques sur l'appareil et interactions avec les publicités</td><td>Collectées par Google AdMob pour afficher les publicités ; l'usage publicitaire personnalisé dépend de votre consentement</td><td>Google AdMob (voir section 7)</td></tr>
             <tr><td>Vos choix de consentement publicitaire</td><td>Oui</td><td>Sur votre téléphone</td></tr>
             <tr><td>Niveau, XP, statistiques hors classement, records par thème</td><td>Oui</td><td>Uniquement sur votre téléphone</td></tr>
@@ -159,8 +164,9 @@
 
     <section id="public">
       <h2>4. Ce que les autres joueurs voient</h2>
-      <p>Votre <strong>pseudo</strong>, votre <strong>rang</strong>, vos <strong>points de classement</strong> et votre nombre de <strong>victoires et défaites classées</strong> sont publics : ils apparaissent dans le classement mondial et pendant les parties en ligne. Pendant une partie, les autres joueurs voient aussi vos scores.</p>
-      <p>Votre adresse email et votre identifiant technique ne sont jamais affichés aux autres joueurs. Choisissez un pseudo qui ne révèle pas votre identité réelle si vous souhaitez rester anonyme.</p>
+      <p>Votre <strong>pseudo</strong>, votre <strong>photo de profil</strong>, votre <strong>bio</strong>, votre <strong>rang</strong>, vos <strong>points de classement</strong>, votre nombre de <strong>victoires et défaites classées</strong> et votre statut <strong>en ligne</strong> (pour vos amis) sont visibles par les autres joueurs : dans le classement mondial, sur votre fiche de joueur et pendant les parties en ligne. Pendant une partie, les autres joueurs voient aussi vos scores et vos messages dans le chat.</p>
+      <p>Votre adresse email et votre identifiant technique ne sont jamais affichés aux autres joueurs. Choisissez un pseudo et une photo qui ne révèlent pas votre identité réelle si vous souhaitez rester anonyme.</p>
+      <p><strong>Échanges entre joueurs et modération.</strong> Le chat n'existe que dans les parties en ligne entre joueurs qui partagent un code ou une invitation, pas en mode classé. Les mots grossiers sont masqués automatiquement et les liens retirés. Depuis la fiche d'un joueur, vous pouvez le <strong>bloquer</strong> (vous ne voyez plus ses messages et il ne peut plus vous inviter ni vous demander en ami) ou le <strong>signaler</strong>. Les signalements sont examinés par notre équipe, qui peut supprimer un contenu ou un compte qui ne respecte pas les règles.</p>
     </section>
 
     <section id="hebergement">
@@ -181,14 +187,16 @@
         <table>
           <thead><tr><th>Données</th><th>Durée de conservation</th></tr></thead>
           <tbody>
-            <tr><td>Compte, pseudo, email, statistiques classées</td><td>Jusqu'à la suppression de votre compte</td></tr>
-            <tr><td>Données d'une partie en ligne</td><td>Supprimées quand l'hôte quitte la partie. Si la partie est interrompue (hôte déconnecté), elle est fermée puis effacée automatiquement dès qu'un joueur ouvre l'application</td></tr>
+            <tr><td>Compte, pseudo, photo, bio, email, statistiques classées, amis et blocages</td><td>Jusqu'à la suppression de votre compte (la photo et la bio peuvent être modifiées ou retirées à tout moment)</td></tr>
+            <tr><td>Données d'une partie en ligne, y compris les messages du chat</td><td>Supprimées quand l'hôte quitte la partie. Si la partie est interrompue (hôte déconnecté), elle est fermée puis effacée automatiquement dès qu'un joueur ouvre l'application</td></tr>
+            <tr><td>Invitations en partie privée</td><td>Ignorées après 10 minutes, supprimées dès qu'elles sont acceptées ou refusées</td></tr>
+            <tr><td>Signalements</td><td>Le temps de leur traitement, au plus 12 mois</td></tr>
             <tr><td>Données stockées sur le téléphone</td><td>Jusqu'à la désinstallation de l'application</td></tr>
           </tbody>
         </table>
       </div>
       <div class="callout">
-        <p style="margin:0"><strong>Supprimer votre compte vous-même :</strong> dans l'application, ouvrez <strong>Profil → Supprimer mon compte</strong>, puis confirmez. Votre profil, votre pseudo, vos statistiques classées et vos identifiants de connexion sont effacés immédiatement et définitivement. Votre pseudo redevient disponible pour les autres joueurs.</p>
+        <p style="margin:0"><strong>Supprimer votre compte vous-même :</strong> dans l'application, ouvrez <strong>Profil → Supprimer mon compte</strong>, puis confirmez. Votre profil, votre pseudo, votre photo, votre bio, vos amis, vos statistiques classées et vos identifiants de connexion sont effacés immédiatement et définitivement. Votre pseudo redevient disponible pour les autres joueurs.</p>
       </div>
       <p>Si vous ne pouvez plus accéder à l'application, écrivez-nous à <strong>[adresse email de contact]</strong> en indiquant votre pseudo : nous supprimerons votre compte sous 30 jours.</p>
     </section>

@@ -26,6 +26,7 @@ import {
 } from 'firebase/database';
 import { rpDelta } from '../ranked';
 import { services } from './firebase';
+import { containsBanned } from './moderation';
 
 /** Profil public d'un joueur, stocké sur le serveur. */
 export type CloudUser = {
@@ -36,6 +37,8 @@ export type CloudUser = {
   losses: number;
   games: number;
   lastMatchAt: number;
+  /** Bio courte (80 caractères max), facultative */
+  bio?: string;
 };
 
 export type LeaderboardRow = CloudUser & { uid: string; position: number };
@@ -67,6 +70,7 @@ export function subscribeUser(uid: string, cb: (u: CloudUser | null) => void) {
 
 async function claimName(uid: string, name: string) {
   if (!NAME_RULE.test(name)) throw new Error(`Pseudo invalide. ${NAME_HELP}`);
+  if (containsBanned(name)) throw new Error('Ce pseudo n’est pas autorisé.');
   const res = await runTransaction(nameRef(name), (cur) => (cur === null || cur === uid ? uid : undefined));
   if (!res.committed) throw new Error('Ce pseudo est déjà pris.');
 }
@@ -149,6 +153,11 @@ export async function deleteAccount(name: string) {
   const { auth } = services();
   const user = auth.currentUser;
   if (!user) throw new Error('Pas de session.');
+  // Données sociales : photo, amis, demandes, invitations, blocages, présence
+  const db = services().db;
+  for (const path of ['avatars', 'friends', 'friendRequests', 'invites', 'blocks', 'status']) {
+    await remove(ref(db, `${path}/${user.uid}`)).catch(() => {});
+  }
   await remove(userRef(user.uid));
   await remove(nameRef(name)).catch(() => {});
   try {

@@ -1,11 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { getCategory } from '../data/questions';
 import { QUESTION_TIME_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, BigButton, PopText, TimerBar } from '../components/ui';
 import { Confetti, FadeIn } from '../components/anim';
+import { Avatar } from '../components/Avatar';
+import { ChatPanel } from '../components/ChatPanel';
+import { PlayerSheet } from '../components/PlayerSheet';
+import { useSocial } from '../online/SocialContext';
+import { inviteFriend } from '../online/social';
 import { CategoryScreen } from './MenuScreens';
 import { isConfigured } from '../online/firebaseConfig';
 import {
@@ -27,12 +32,20 @@ const REVEAL_DISPLAY_MS = 5000;
 const GRACE_MS = 1200; // marge pour la latence réseau
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-type Props = { playerName: string; onExit: () => void; onGameEnd?: (score: number, rank: number, players: number) => void };
+type Props = {
+  playerName: string;
+  onExit: () => void;
+  onGameEnd?: (score: number, rank: number, players: number) => void;
+  /** Code reçu par une invitation d'ami : on rejoint directement. */
+  joinCode?: string;
+  /** Ouvre directement le choix du thème pour créer une partie privée. */
+  startCreating?: boolean;
+};
 
-export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
+export default function OnlineScreen({ playerName, onExit, onGameEnd, joinCode, startCreating }: Props) {
   const [uid, setUid] = useState<string | null>(null);
-  const [step, setStep] = useState<'menu' | 'pick' | 'room'>('menu');
-  const [code, setCode] = useState('');
+  const [step, setStep] = useState<'menu' | 'pick' | 'room'>(startCreating ? 'pick' : 'menu');
+  const [code, setCode] = useState(joinCode ?? '');
   const [room, setRoom] = useState<Room | null | undefined>(undefined); // undefined = chargement
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +54,18 @@ export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
     if (!isConfigured) return;
     signIn().then(setUid).catch((e) => setError(`Connexion impossible : ${e.message}`));
   }, []);
+
+  // Invitation acceptée : on rejoint la partie dès que la connexion est prête
+  const autoJoined = useRef(false);
+  useEffect(() => {
+    if (!uid || !joinCode || autoJoined.current) return;
+    autoJoined.current = true;
+    run(async () => {
+      await joinRoom(joinCode, uid, playerName);
+      setStep('room');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, joinCode]);
 
   // Écoute du salon en temps réel
   useEffect(() => {
@@ -88,7 +113,7 @@ export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
     return (
       <CategoryScreen
         title="Choisis le thème"
-        onBack={() => setStep('menu')}
+        onBack={() => (startCreating ? onExit() : setStep('menu'))}
         onPick={(cat) =>
           run(async () => {
             const c = await createRoom(uid!, playerName, cat);
@@ -167,8 +192,20 @@ export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
 
   const isHost = room.hostId === uid;
   if (room.status === 'lobby') return <Lobby room={room} uid={uid!} isHost={isHost} onExit={exit} />;
-  if (room.status === 'podium') return <Podium room={room} uid={uid!} onExit={exit} onGameEnd={onGameEnd} />;
-  return <OnlineQuestion room={room} uid={uid!} isHost={isHost} onExit={exit} />;
+  if (room.status === 'podium') {
+    return (
+      <View style={{ flex: 1 }}>
+        <Podium room={room} uid={uid!} onExit={exit} onGameEnd={onGameEnd} />
+        <ChatPanel code={room.code} mode="floating" />
+      </View>
+    );
+  }
+  return (
+    <View style={{ flex: 1 }}>
+      <OnlineQuestion room={room} uid={uid!} isHost={isHost} onExit={exit} />
+      <ChatPanel code={room.code} mode="floating" />
+    </View>
+  );
 }
 
 /* ---------------- Salle d'attente ---------------- */
@@ -176,8 +213,15 @@ export default function OnlineScreen({ playerName, onExit, onGameEnd }: Props) {
 function Lobby({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost: boolean; onExit: () => void }) {
   const players = rankPlayers(room).sort((a, b) => a.joinedAt - b.joinedAt);
   const cat = getCategory(room.categoryId);
+  const social = useSocial();
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [inviting, setInviting] = useState(false);
+  const [invited, setInvited] = useState<Set<string>>(new Set());
+  const inRoom = new Set(players.map((p) => p.uid));
+  const invitable = social.friends.filter((f) => !inRoom.has(f.uid));
+
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={[styles.container, { flexGrow: 1 }]} keyboardShouldPersistTaps="handled">
       <Text style={styles.back} onPress={onExit}>‹ Quitter</Text>
       <Text style={styles.dim}>Code de la partie</Text>
       <Text style={styles.bigCode} onPress={() => Share.share({ message: `Rejoins ma partie Quizz It ! Code : ${room.code}` })}>
@@ -186,20 +230,69 @@ function Lobby({ room, uid, isHost, onExit }: { room: Room; uid: string; isHost:
       <Text style={[styles.dim, { textAlign: 'center' }]}>{cat.emoji} {cat.name} · touche le code pour le partager</Text>
 
       <Text style={styles.label}>{players.length} joueur{players.length > 1 ? 's' : ''}</Text>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.chips}>
+      <View style={styles.chips}>
         {players.map((p, i) => (
-          <View key={p.uid} style={[styles.chip, { backgroundColor: colors.accents[i % 4] }]}>
-            <Text style={styles.chipText}>{p.name}{p.uid === room.hostId ? ' 👑' : ''}{p.uid === uid ? ' (toi)' : ''}</Text>
-          </View>
+          <FadeIn key={p.uid} from="scale" delay={i * 40}>
+            <Pressable style={[styles.chip, { backgroundColor: colors.accents[i % 4] }]} onPress={() => setSheet(p.uid)}>
+              <Avatar uid={p.uid} name={p.name} size={26} />
+              <Text style={styles.chipText}>{p.name}{p.uid === room.hostId ? ' 👑' : ''}{p.uid === uid ? ' (toi)' : ''}</Text>
+            </Pressable>
+          </FadeIn>
         ))}
-      </ScrollView>
+      </View>
 
+      {social.enabled ? (
+        <View style={{ marginTop: 10 }}>
+          <Text style={styles.inviteToggle} onPress={() => setInviting((v) => !v)}>
+            {inviting ? '▾' : '▸'} 👥 Inviter des amis{invitable.length ? ` (${invitable.filter((f) => f.online).length} en ligne)` : ''}
+          </Text>
+          {inviting ? (
+            invitable.length === 0 ? (
+              <Text style={styles.dim}>Ajoute des amis depuis l’écran « Amis » pour les inviter ici.</Text>
+            ) : (
+              invitable.map((f) => (
+                <View key={f.uid} style={styles.inviteRow}>
+                  <Avatar uid={f.uid} name={f.name} size={34} online={f.online} />
+                  <Text style={styles.inviteName} numberOfLines={1}>{f.name}</Text>
+                  {invited.has(f.uid) ? (
+                    <Text style={[styles.dim, { color: colors.good }]}>Invité ✓</Text>
+                  ) : (
+                    <Pressable
+                      style={styles.inviteBtn}
+                      onPress={() =>
+                        inviteFriend(f.uid, social.myName, room.code)
+                          .then(() => setInvited((s) => new Set(s).add(f.uid)))
+                          .catch(() => {})
+                      }
+                    >
+                      <Text style={styles.inviteBtnText}>Inviter</Text>
+                    </Pressable>
+                  )}
+                </View>
+              ))
+            )
+          ) : null}
+        </View>
+      ) : null}
+
+      <Text style={styles.label}>💬 Chat</Text>
+      <ChatPanel code={room.code} />
+
+      <View style={{ flex: 1, minHeight: 12 }} />
       {isHost ? (
         <BigButton label={players.length < 2 ? 'En attente de joueurs…' : 'Lancer la partie !'} disabled={players.length < 2} onPress={() => startGame(room.code)} />
       ) : (
         <Text style={styles.waiting}>En attente du lancement par l'hôte…</Text>
       )}
-    </View>
+      <PlayerSheet
+        uid={sheet}
+        myUid={uid}
+        myName={social.myName}
+        isFriend={!!sheet && social.friends.some((f) => f.uid === sheet)}
+        blocked={!!sheet && social.blocked.has(sheet)}
+        onClose={() => setSheet(null)}
+      />
+    </ScrollView>
   );
 }
 
@@ -379,7 +472,12 @@ const styles = scaledStyles({
   },
   bigCode: { color: colors.primary, fontSize: 56, fontWeight: '900', textAlign: 'center', letterSpacing: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, margin: 4 },
+  chip: { borderRadius: 20, paddingVertical: 5, paddingLeft: 5, paddingRight: 12, margin: 4, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  inviteToggle: { color: colors.primary, fontWeight: '800', fontSize: 15, paddingVertical: 6 },
+  inviteRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 12, padding: 8, marginVertical: 3 },
+  inviteName: { color: colors.text, fontWeight: '800', fontSize: 15, flex: 1, marginLeft: 10 },
+  inviteBtn: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 7 },
+  inviteBtnText: { color: colors.bg, fontWeight: '900' },
   chipText: { color: colors.bg, fontWeight: '800' },
   waiting: { color: colors.textDim, textAlign: 'center', marginVertical: 16, fontSize: 15 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

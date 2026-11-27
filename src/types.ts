@@ -23,6 +23,8 @@ export type Profile = {
   bestRp: number;
   rankedWins: number;
   rankedLosses: number;
+  /** Étape « personnalise ton profil » déjà vue */
+  setupDone?: boolean;
 };
 
 export type Screen =
@@ -34,7 +36,8 @@ export type Screen =
   | { name: 'soloResult'; categoryId: string; score: number; correct: number; total: number }
   | { name: 'partySetup' }
   | { name: 'party'; players: string[]; categoryId: string }
-  | { name: 'online' }
+  | { name: 'online'; joinCode?: string; startCreating?: boolean }
+  | { name: 'friends' }
   | { name: 'ranked' }
   | { name: 'leaderboard' }
   | { name: 'rankedMatch' }

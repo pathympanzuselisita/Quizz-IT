@@ -9,6 +9,7 @@ import { BigButton } from '../components/ui';
 import { Confetti, CountUp, FadeIn, Pulse, stagger } from '../components/anim';
 import { RewardButton } from '../ads/RewardButton';
 import { RemoveAdsCard } from '../purchases/RemoveAdsCard';
+import { Avatar } from '../components/Avatar';
 
 /* ---------------- Accueil ---------------- */
 
@@ -20,6 +21,9 @@ export function HomeScreen({
   onOnline,
   onRanked,
   onLeaderboard,
+  onFriends,
+  friendsBadge = 0,
+  myUid,
   onProfile,
 }: {
   profile: Profile;
@@ -29,6 +33,9 @@ export function HomeScreen({
   onOnline: () => void;
   onRanked: () => void;
   onLeaderboard: () => void;
+  onFriends: () => void;
+  friendsBadge?: number;
+  myUid?: string;
   onProfile: () => void;
 }) {
   const lvl = levelFromXp(profile.xp);
@@ -42,7 +49,7 @@ export function HomeScreen({
 
       <FadeIn delay={stagger(1)}>
       <Pressable style={styles.profileCard} onPress={onProfile}>
-        <View style={styles.avatar}><Text style={styles.avatarText}>{profile.name.charAt(0).toUpperCase()}</Text></View>
+        <View style={{ marginRight: 14 }}><Avatar uid={myUid} name={profile.name} size={54} /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.profileName}>{profile.name}</Text>
           <Text style={styles.dim}>Niveau {lvl.level} · {profile.wins} victoires</Text>
@@ -62,7 +69,17 @@ export function HomeScreen({
         <Pulse><Text style={styles.rankedGo}>JOUER ›</Text></Pulse>
       </Pressable>
       </FadeIn>
-      <FadeIn delay={stagger(3)}><BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" /></FadeIn>
+      <FadeIn delay={stagger(3)}>
+        <View style={styles.duo}>
+          <BigButton label="🌍  Classement" onPress={onLeaderboard} color={colors.card} textColor="#fff" style={{ flex: 1 }} />
+          <View style={{ flex: 1 }}>
+            <BigButton label="👥  Amis" onPress={onFriends} color={colors.card} textColor="#fff" />
+            {friendsBadge > 0 ? (
+              <View style={styles.badge}><Text style={styles.badgeText}>{friendsBadge}</Text></View>
+            ) : null}
+          </View>
+        </View>
+      </FadeIn>
       <FadeIn delay={stagger(4)}><BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.accents[1]} textColor={colors.bg} /></FadeIn>
       <FadeIn delay={stagger(5)}><BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} /></FadeIn>
       <FadeIn delay={stagger(6)}><BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} /></FadeIn>
@@ -203,6 +220,9 @@ const styles = scaledStyles({
   xpTrack: { height: 8, backgroundColor: colors.bgSoft, borderRadius: 4, marginTop: 8, overflow: 'hidden' },
   xpFill: { height: '100%', backgroundColor: colors.primary },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },
+  duo: { flexDirection: 'row', gap: 10 },
+  badge: { position: 'absolute', top: 0, right: 2, backgroundColor: colors.accents[1], borderRadius: 11, minWidth: 22, height: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  badgeText: { color: colors.bg, fontWeight: '900', fontSize: 12 },
   rankedCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bgSoft, borderWidth: 2, borderRadius: 18, padding: 14, marginBottom: 8 },
   rankedEmoji: { fontSize: 36, marginRight: 12 },
   rankedTitle: { color: colors.text, fontSize: 19, fontWeight: '900' },

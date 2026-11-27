@@ -19,6 +19,10 @@ import { recordRankedResult } from './src/online/account';
 import { initAds, onGameFinished } from './src/ads/ads';
 import { initPurchases } from './src/purchases/purchases';
 import { ScreenTransition } from './src/components/anim';
+import { SocialProvider, useSocial } from './src/online/SocialContext';
+import { InviteBanner } from './src/components/InviteBanner';
+import { ProfileSetup } from './src/components/ProfileEditors';
+import { FriendsScreen } from './src/screens/FriendsScreen';
 
 // L'écran de démarrage reste affiché jusqu'au chargement du profil (appelé hors composant, comme recommandé)
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -105,6 +109,18 @@ export default function App() {
     );
   }
 
+  // Juste après la création du compte : photo et bio (facultatives)
+  if (account.status === 'ready' && !profile.setupDone) {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.root}>
+          <StatusBar style="light" />
+          <ProfileSetup uid={account.user.uid} name={account.cloud.name} onDone={() => updateProfile((p) => ({ ...p, setupDone: true }))} />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
+  }
+
   const addXp = (bonus: number) => updateProfile((p) => ({ ...p, xp: p.xp + bonus }));
 
   const replay = (s: Screen) => {
@@ -116,7 +132,7 @@ export default function App() {
   switch (screen.name) {
     case 'home':
       content = (
-        <HomeScreen
+        <HomeSocial
           profile={profile}
           onDuel={() => setScreen({ name: 'categories', mode: 'duel' })}
           onSolo={() => setScreen({ name: 'categories', mode: 'solo' })}
@@ -124,6 +140,7 @@ export default function App() {
           onOnline={() => setScreen({ name: 'online' })}
           onRanked={() => setScreen({ name: 'ranked' })}
           onLeaderboard={() => setScreen({ name: 'leaderboard' })}
+          onFriends={() => setScreen({ name: 'friends' })}
           onProfile={() => setScreen({ name: 'profile' })}
         />
       );
@@ -221,6 +238,9 @@ export default function App() {
     case 'online':
       content = (
         <OnlineScreen
+          key={gameKey}
+          joinCode={screen.joinCode}
+          startCreating={screen.startCreating}
           playerName={profile.name}
           onExit={home}
           onGameEnd={(score, rank, players) => {
@@ -300,6 +320,9 @@ export default function App() {
     case 'rankedResult':
       content = <RankedResultScreen {...screen} onBonusXp={addXp} onReplay={() => replay({ name: 'rankedMatch' })} onHome={home} />;
       break;
+    case 'friends':
+      content = <FriendsScreen onBack={home} onCreatePrivate={() => replay({ name: 'online', startCreating: true })} />;
+      break;
     case 'leaderboard':
       content = <LeaderboardScreen account={account} onBack={home} />;
       break;
@@ -315,14 +338,26 @@ export default function App() {
       break;
   }
 
+  // Pas d'invitation qui s'affiche en pleine partie
+  const inGame = ['duel', 'solo', 'rankedMatch', 'party', 'online'].includes(screen.name);
+
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root}>
-        <StatusBar style="light" />
-        <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
-      </SafeAreaView>
+      <SocialProvider uid={account.status === 'ready' ? account.user.uid : undefined} name={profile.name}>
+        <SafeAreaView style={styles.root}>
+          <StatusBar style="light" />
+          <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
+          {!inGame ? <InviteBanner onJoin={(inv) => replay({ name: 'online', joinCode: inv.code })} /> : null}
+        </SafeAreaView>
+      </SocialProvider>
     </SafeAreaProvider>
   );
+}
+
+/** Accueil + pastille d'amis (demandes et invitations en attente). */
+function HomeSocial(props: Omit<React.ComponentProps<typeof HomeScreen>, 'friendsBadge' | 'myUid'>) {
+  const social = useSocial();
+  return <HomeScreen {...props} friendsBadge={social.requests.length + social.invites.length} myUid={social.myUid} />;
 }
 
 const styles = StyleSheet.create({

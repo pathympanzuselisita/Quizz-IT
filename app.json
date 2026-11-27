@@ -51,7 +51,15 @@
           ]
         }
       ],
-      "expo-iap"
+      "expo-iap",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Quizz It accède à tes photos uniquement pour choisir ta photo de profil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
