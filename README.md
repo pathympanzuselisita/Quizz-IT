@@ -86,7 +86,7 @@ Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont d�
   - une vidéo facultative « +XP » sur les écrans de résultat (double l'XP de la partie) ;
   - « Gérer mes choix publicitaires » dans le profil quand la loi l'exige.
 - **Actuellement en mode TEST** (identifiants de test officiels de Google). Pour passer en vrai : remplace les identifiants d'app dans `app.json` et ceux des emplacements dans `src/ads/adConfig.ts`, puis `USE_TEST_ADS = false`.
-- Les pubs n'existent pas dans Expo Go ni sur le web : il faut une version compilée (`eas build --profile development`).
+- Les pubs n'existent pas dans Expo Go ni sur le web : il faut une version compilée (voir `COMMENT-TESTER.md`).
 
 ## Achat « Supprimer les pubs »
 - Achat unique (non consommable) via `expo-iap`, identifiant `quizzit_remove_ads` (`src/purchases/purchasesConfig.ts`).
