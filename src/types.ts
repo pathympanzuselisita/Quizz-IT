@@ -38,5 +38,5 @@ export type Screen =
   | { name: 'ranked' }
   | { name: 'leaderboard' }
   | { name: 'rankedMatch' }
-  | ({ name: 'rankedResult'; before: number; after: number } & import('./screens/RankedScreens').RankedOutcome)
+  | ({ name: 'rankedResult'; before: number; after: number; xpGained?: number } & import('./screens/RankedScreens').RankedOutcome)
   | { name: 'profile' };

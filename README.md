@@ -79,3 +79,12 @@ GitHub Pages gratuit nécessite un dépôt **public** (ou un abonnement GitHub P
 
 ## Taille adaptée à l'écran
 Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont définies pour un écran de 390 × 844 points et adaptées automatiquement à chaque téléphone via `scaledStyles` et `sz` (`src/theme.ts`), entre ×0,8 et ×1,3.
+
+## Publicités (Google AdMob)
+- Intégrées avec `react-native-google-mobile-ads` : consentement RGPD (formulaire Google) au premier lancement, fenêtre de suivi Apple sur iPhone, puis :
+  - une pub plein écran entre deux parties, au plus toutes les 3 parties et 90 s d'écart (jamais pendant une question) ;
+  - une vidéo facultative « +XP » sur les écrans de résultat (double l'XP de la partie) ;
+  - une bannière en bas de l'accueil ;
+  - « Gérer mes choix publicitaires » dans le profil quand la loi l'exige.
+- **Actuellement en mode TEST** (identifiants de test officiels de Google). Pour passer en vrai : remplace les identifiants d'app dans `app.json` et ceux des emplacements dans `src/ads/adConfig.ts`, puis `USE_TEST_ADS = false`.
+- Les pubs n'existent pas dans Expo Go ni sur le web : il faut une version compilée (`eas build --profile development`).

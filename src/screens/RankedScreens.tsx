@@ -3,6 +3,8 @@ import { ActivityIndicator, Animated, ScrollView, Text, View } from 'react-nativ
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
+import { Confetti, CountUp, FadeIn, NATIVE, Pulse } from '../components/anim';
+import { RewardButton } from '../ads/RewardButton';
 import { makeBot } from '../game';
 import { botForTier, RANKED_CATEGORY, RANKED_QUESTIONS, rankFromRp, TIERS } from '../ranked';
 import { isConfigured } from '../online/firebaseConfig';
@@ -340,7 +342,7 @@ export function RankedMatchScreen({
 function Versus({ me, meRp, opp, oppRp }: { me: string; meRp: number; opp: string; oppRp: number }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 6 }).start();
+    Animated.spring(anim, { toValue: 1, useNativeDriver: NATIVE, friction: 6 }).start();
   }, [anim]);
   const slide = (from: number) => ({ transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] });
   return (
@@ -370,6 +372,8 @@ export function RankedResultScreen({
   correct,
   total,
   note,
+  xpGained,
+  onBonusXp,
   onReplay,
   onHome,
 }: {
@@ -382,6 +386,8 @@ export function RankedResultScreen({
   correct?: number;
   total?: number;
   note?: string;
+  xpGained?: number;
+  onBonusXp?: (xp: number) => void;
   onReplay: () => void;
   onHome: () => void;
 }) {
@@ -393,30 +399,43 @@ export function RankedResultScreen({
   const divChange = !promoted && !demoted && ra.label !== rb.label;
   const pop = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 4 }).start();
+    Animated.spring(pop, { toValue: 1, delay: 250, useNativeDriver: NATIVE, friction: 4 }).start();
   }, [pop]);
 
   return (
+    <View style={{ flex: 1 }}>
+    {outcome === 'win' || promoted ? <Confetti count={promoted ? 60 : 36} /> : null}
     <ScrollView contentContainerStyle={[styles.container, { flexGrow: 1, justifyContent: 'center' }]}>
+      <FadeIn from="scale">
       <Text style={styles.resultTitle}>{outcome === 'win' ? 'Victoire ! 🎉' : outcome === 'draw' ? 'Égalité' : 'Défaite 😢'}</Text>
       {note ? <Text style={[styles.dim, { textAlign: 'center' }]}>{note}</Text> : null}
       <Text style={styles.score}>{me} — {opp}</Text>
       <Text style={[styles.dim, { textAlign: 'center' }]}>contre {oppName}{correct !== undefined ? ` · ${correct}/${total} bonnes réponses` : ''}</Text>
+      </FadeIn>
 
       <Animated.View style={[styles.card, { marginTop: 20, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
-        {promoted ? <Text style={[styles.promo, { color: ra.tier.color }]}>⬆️ Promu en {ra.tier.name} !</Text> : null}
+        {promoted ? <Pulse><Text style={[styles.promo, { color: ra.tier.color }]}>⬆️ Promu en {ra.tier.name} !</Text></Pulse> : null}
         {demoted ? <Text style={[styles.promo, { color: colors.bad }]}>⬇️ Rétrogradé en {ra.tier.name}</Text> : null}
         {divChange ? <Text style={[styles.promo, { color: ra.tier.color }]}>{delta > 0 ? '⬆️' : '⬇️'} {ra.label}</Text> : null}
         <RankBadge rp={after} />
-        <Text style={[styles.delta, { color: delta > 0 ? colors.good : delta < 0 ? colors.bad : colors.textDim }]}>
-          {delta > 0 ? '+' : ''}{delta} PC
-        </Text>
-        <Text style={styles.dim}>{after} PC</Text>
+        <CountUp
+          style={[styles.delta, { color: delta > 0 ? colors.good : delta < 0 ? colors.bad : colors.textDim }]}
+          from={0}
+          value={delta}
+          prefix={delta > 0 ? '+' : ''}
+          suffix=" PC"
+          duration={1000}
+        />
+        <CountUp style={styles.dim} from={before} value={after} suffix=" PC" duration={1000} />
       </Animated.View>
 
-      <BigButton label="Rejouer en classé" onPress={onReplay} />
-      <BigButton label="Accueil" onPress={onHome} color={colors.card} textColor="#fff" />
+      <FadeIn delay={500}>
+        {onBonusXp && xpGained ? <RewardButton xp={xpGained} onReward={onBonusXp} /> : null}
+        <BigButton label="Rejouer en classé" onPress={onReplay} />
+        <BigButton label="Accueil" onPress={onHome} color={colors.card} textColor="#fff" />
+      </FadeIn>
     </ScrollView>
+    </View>
   );
 }
 

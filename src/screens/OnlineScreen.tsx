@@ -5,6 +5,7 @@ import { getCategory } from '../data/questions';
 import { QUESTION_TIME_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, BigButton, PopText, TimerBar } from '../components/ui';
+import { Confetti, FadeIn } from '../components/anim';
 import { CategoryScreen } from './MenuScreens';
 import { isConfigured } from '../online/firebaseConfig';
 import {
@@ -280,11 +281,13 @@ export function OnlineQuestion({ room, uid, isHost, onExit }: { room: Room; uid:
         <Text style={styles.dim}>{nbAnswered}/{players.length} ont répondu</Text>
       </View>
       <TimerBar progress={reveal ? 0 : progress} />
-      <View style={styles.questionBox}>
-        <Text style={styles.question}>{q.q}</Text>
-      </View>
+      <FadeIn key={String(room.current)} from="scale">
+        <View style={styles.questionBox}>
+          <Text style={styles.question}>{q.q}</Text>
+        </View>
+      </FadeIn>
       {q.answers.map((a, i) => (
-        <AnswerButton key={i} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={reveal ? `${votes(i)} 👤` : undefined} />
+        <AnswerButton key={i} appearKey={room.current} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={reveal ? `${votes(i)} 👤` : undefined} />
       ))}
 
       {reveal ? (
@@ -329,17 +332,18 @@ function Podium({ room, uid, onExit, onGameEnd }: { room: Room; uid: string; onE
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🏆 Podium</Text>
+      <Confetti count={50} />
+      <FadeIn from="scale"><Text style={styles.title}>🏆 Podium</Text></FadeIn>
       <View style={styles.podium}>
         {[1, 0, 2].map((pos) =>
           ranking[pos] ? (
-            <View key={pos} style={styles.podiumCol}>
+            <FadeIn key={pos} from="bottom" distance={60} delay={[700, 350, 0][pos] + 200} style={styles.podiumCol}>
               <Text style={styles.medal}>{MEDALS[pos]}</Text>
               <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
               <View style={[styles.podiumBar, { height: sz([150, 110, 80][pos]), backgroundColor: colors.medals[pos] }]}>
                 <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
               </View>
-            </View>
+            </FadeIn>
           ) : null,
         )}
       </View>

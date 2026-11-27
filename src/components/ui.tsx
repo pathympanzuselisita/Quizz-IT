@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, Text, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, Text, View, ViewStyle } from 'react-native';
+import { NATIVE } from './anim';
 import { answerLetters, colors, scaledStyles, sz } from '../theme';
 
 export function BigButton({
@@ -40,43 +41,91 @@ export function AnswerButton({
   state,
   onPress,
   badge,
+  appearKey,
 }: {
   index: number;
   label: string;
   state: AnswerState;
   onPress: () => void;
   badge?: string;
+  /** Change à chaque nouvelle question : les réponses réapparaissent en cascade. */
+  appearKey?: string | number;
 }) {
   const bg = state === 'correct' ? colors.good : state === 'wrong' ? colors.bad : colors.card;
   const selected = state === 'selected';
+
+  // Apparition en cascade
+  const appear = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    appear.setValue(0);
+    Animated.spring(appear, { toValue: 1, delay: 80 + index * 70, useNativeDriver: NATIVE, damping: 15, stiffness: 160 }).start();
+  }, [appearKey, index, appear]);
+
+  // Réaction à la correction : rebond si juste, tremblement si faux, léger zoom à la sélection
+  const scale = useRef(new Animated.Value(1)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (state === 'correct') {
+      Animated.sequence([
+        Animated.spring(scale, { toValue: 1.06, useNativeDriver: NATIVE, speed: 40, bounciness: 12 }),
+        Animated.spring(scale, { toValue: 1, useNativeDriver: NATIVE, speed: 20, bounciness: 10 }),
+      ]).start();
+    } else if (state === 'wrong') {
+      shake.setValue(0);
+      Animated.timing(shake, { toValue: 1, duration: 420, easing: Easing.linear, useNativeDriver: NATIVE }).start();
+    } else {
+      Animated.spring(scale, { toValue: selected ? 1.02 : 1, useNativeDriver: NATIVE, speed: 30 }).start();
+    }
+  }, [state, selected, scale, shake]);
+
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={state !== 'idle'}
-      style={({ pressed }) => [
-        styles.answer,
-        {
-          backgroundColor: bg,
-          opacity: state === 'dim' ? 0.4 : 1,
-          borderColor: selected ? colors.primary : pressed ? colors.textDim : 'transparent',
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-        },
-      ]}
+    <Animated.View
+      style={{
+        opacity: appear,
+        transform: [
+          { translateX: appear.interpolate({ inputRange: [0, 1], outputRange: [index % 2 ? 40 : -40, 0] }) },
+          { translateX: shake.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1], outputRange: [0, -10, 9, -7, 5, -2, 0] }) },
+          { scale },
+        ],
+      }}
     >
-      <View style={[styles.letter, selected && { backgroundColor: colors.primary }, (state === 'correct' || state === 'wrong') && { backgroundColor: '#ffffff33' }]}>
-        <Text style={[styles.letterText, selected && { color: colors.bg }]}>{answerLetters[index]}</Text>
-      </View>
-      <Text style={styles.answerText}>{label}</Text>
-      {badge ? <Text style={styles.badge}>{badge}</Text> : null}
-    </Pressable>
+      <Pressable
+        onPress={onPress}
+        disabled={state !== 'idle'}
+        style={({ pressed }) => [
+          styles.answer,
+          {
+            backgroundColor: bg,
+            opacity: state === 'dim' ? 0.4 : 1,
+            borderColor: selected ? colors.primary : pressed ? colors.textDim : 'transparent',
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          },
+        ]}
+      >
+        <View style={[styles.letter, selected && { backgroundColor: colors.primary }, (state === 'correct' || state === 'wrong') && { backgroundColor: '#ffffff33' }]}>
+          <Text style={[styles.letterText, selected && { color: colors.bg }]}>{state === 'correct' ? '✓' : state === 'wrong' ? '✕' : answerLetters[index]}</Text>
+        </View>
+        <Text style={styles.answerText}>{label}</Text>
+        {badge ? <Text style={styles.badge}>{badge}</Text> : null}
+      </Pressable>
+    </Animated.View>
   );
 }
 
+/** Barre de temps fluide qui passe du vert au jaune puis au rouge. */
 export function TimerBar({ progress }: { progress: number }) {
-  const color = progress > 0.5 ? colors.good : progress > 0.25 ? colors.primary : colors.bad;
+  const v = useRef(new Animated.Value(progress)).current;
+  const last = useRef(progress);
+  useEffect(() => {
+    if (progress > last.current) v.setValue(progress); // nouvelle question : on repart plein
+    else Animated.timing(v, { toValue: Math.max(0, progress), duration: 110, easing: Easing.linear, useNativeDriver: false }).start();
+    last.current = progress;
+  }, [progress, v]);
+  const width = v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' });
+  const backgroundColor = v.interpolate({ inputRange: [0, 0.25, 0.5, 1], outputRange: [colors.bad, colors.primary, colors.good, colors.good] });
   return (
     <View style={styles.timerTrack}>
-      <View style={[styles.timerFill, { width: `${Math.max(0, progress) * 100}%`, backgroundColor: color }]} />
+      <Animated.View style={[styles.timerFill, { width, backgroundColor }]} />
     </View>
   );
 }
@@ -86,7 +135,7 @@ export function PopText({ text, color }: { text: string; color: string }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     anim.setValue(0);
-    Animated.timing(anim, { toValue: 1, duration: 700, useNativeDriver: true }).start();
+    Animated.timing(anim, { toValue: 1, duration: 700, useNativeDriver: NATIVE }).start();
   }, [text, anim]);
   return (
     <Animated.Text

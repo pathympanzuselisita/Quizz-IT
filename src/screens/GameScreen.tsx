@@ -5,6 +5,7 @@ import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, makeBot, QUESTION_TIME_MS, REVEAL_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, PopText, TimerBar } from '../components/ui';
+import { CountUp, FadeIn } from '../components/anim';
 
 type Props = {
   categoryId: string;
@@ -124,7 +125,7 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
       <View style={styles.header}>
         <View style={styles.player}>
           <Text style={styles.name} numberOfLines={1}>{playerName}</Text>
-          <Text style={styles.score}>{scores.me}</Text>
+          <CountUp style={styles.score} value={scores.me} duration={500} />
           {lastGain && lastGain.me > 0 ? <PopText text={`+${lastGain.me}`} color={colors.good} /> : null}
         </View>
         <View style={styles.center}>
@@ -135,27 +136,29 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
         {withBot ? (
           <View style={[styles.player, { alignItems: 'flex-end' }]}>
             <Text style={styles.name} numberOfLines={1}>{bot.name}</Text>
-            <Text style={styles.score}>{scores.bot}</Text>
+            <CountUp style={styles.score} value={scores.bot} duration={500} />
             {lastGain && lastGain.bot > 0 ? <PopText text={`+${lastGain.bot}`} color={colors.good} /> : null}
             {phase === 'question' && botAnswer !== null ? <Text style={styles.answered}>a répondu ✓</Text> : null}
           </View>
         ) : (
           <View style={[styles.player, { alignItems: 'flex-end' }]}>
             <Text style={styles.name}>Bonnes rép.</Text>
-            <Text style={styles.score}>{scores.correct}</Text>
+            <CountUp style={styles.score} value={scores.correct} duration={300} />
           </View>
         )}
       </View>
 
       <TimerBar progress={phase === 'question' ? progress : 0} />
 
-      <View style={styles.questionBox}>
-        <Text style={styles.question}>{q.q}</Text>
-      </View>
+      <FadeIn key={String(index)} from="scale">
+        <View style={styles.questionBox}>
+          <Text style={styles.question}>{q.q}</Text>
+        </View>
+      </FadeIn>
 
       <View>
         {q.answers.map((a, i) => (
-          <AnswerButton key={i} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={badgeFor(i)} />
+          <AnswerButton key={i} appearKey={index} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={badgeFor(i)} />
         ))}
       </View>
 

@@ -38,6 +38,18 @@
           "resizeMode": "contain",
           "backgroundColor": "#0D1B34"
         }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "userTrackingUsageDescription": "Cette autorisation permet d'afficher des publicités plus adaptées à vos centres d'intérêt. Quizz It reste gratuit grâce à elles.",
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
+        }
       ]
     ]
   }

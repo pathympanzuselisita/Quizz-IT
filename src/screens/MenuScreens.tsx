@@ -6,6 +6,8 @@ import { rankFromRp } from '../ranked';
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
+import { Confetti, CountUp, FadeIn, Pulse, stagger } from '../components/anim';
+import { RewardButton } from '../ads/RewardButton';
 
 /* ---------------- Accueil ---------------- */
 
@@ -32,9 +34,12 @@ export function HomeScreen({
   const rank = rankFromRp(profile.rp);
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.logo}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
-      <Text style={styles.tagline}>Défie tes amis, prouve que tu sais tout !</Text>
+      <FadeIn from="top" distance={24}>
+        <Text style={styles.logo}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
+        <Text style={styles.tagline}>Défie tes amis, prouve que tu sais tout !</Text>
+      </FadeIn>
 
+      <FadeIn delay={stagger(1)}>
       <Pressable style={styles.profileCard} onPress={onProfile}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{profile.name.charAt(0).toUpperCase()}</Text></View>
         <View style={{ flex: 1 }}>
@@ -44,20 +49,23 @@ export function HomeScreen({
         </View>
         <Text style={styles.dim}>›</Text>
       </Pressable>
+      </FadeIn>
 
+      <FadeIn delay={stagger(2)}>
       <Pressable style={[styles.rankedCard, { borderColor: rank.tier.color }]} onPress={onRanked}>
         <Text style={styles.rankedEmoji}>{rank.tier.emoji}</Text>
         <View style={{ flex: 1 }}>
           <Text style={styles.rankedTitle}>Mode classé</Text>
           <Text style={[styles.dim, { color: rank.tier.color, fontWeight: '800' }]}>{rank.label} · {profile.rp} PC</Text>
         </View>
-        <Text style={styles.rankedGo}>JOUER ›</Text>
+        <Pulse><Text style={styles.rankedGo}>JOUER ›</Text></Pulse>
       </Pressable>
-      <BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" />
-      <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.accents[1]} textColor={colors.bg} />
-      <BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} />
-      <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} />
-      <BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.accents[0]} textColor={colors.bg} />
+      </FadeIn>
+      <FadeIn delay={stagger(3)}><BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" /></FadeIn>
+      <FadeIn delay={stagger(4)}><BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.accents[1]} textColor={colors.bg} /></FadeIn>
+      <FadeIn delay={stagger(5)}><BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} /></FadeIn>
+      <FadeIn delay={stagger(6)}><BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.accents[2]} textColor={colors.bg} /></FadeIn>
+      <FadeIn delay={stagger(7)}><BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.accents[0]} textColor={colors.bg} /></FadeIn>
     </ScrollView>
   );
 }
@@ -81,9 +89,9 @@ export function CategoryScreen({
       <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
       <Text style={styles.h1}>{title}</Text>
       <View style={styles.grid}>
-        {all.map((c) => (
+        {all.map((c, i) => (
+          <FadeIn key={c.id} from="scale" delay={stagger(i, 45)} style={styles.catCell}>
           <Pressable
-            key={c.id}
             onPress={() => onPick(c.id)}
             style={({ pressed }) => [styles.catTile, { backgroundColor: c.color, transform: [{ scale: pressed ? 0.96 : 1 }] }]}
           >
@@ -91,6 +99,7 @@ export function CategoryScreen({
             <Text style={styles.catName}>{c.name}</Text>
             {profile?.bestByCategory[c.id] ? <Text style={styles.catBest}>Record : {profile.bestByCategory[c.id]}</Text> : null}
           </Pressable>
+          </FadeIn>
         ))}
       </View>
     </ScrollView>
@@ -104,6 +113,8 @@ export function ResultScreen({
   subtitle,
   lines,
   xpGained,
+  celebrate,
+  onBonusXp,
   onReplay,
   onHome,
 }: {
@@ -111,19 +122,29 @@ export function ResultScreen({
   subtitle: string;
   lines: string[];
   xpGained: number;
+  celebrate?: boolean;
+  onBonusXp?: (xp: number) => void;
   onReplay: () => void;
   onHome: () => void;
 }) {
   return (
     <View style={[styles.container, { flex: 1, justifyContent: 'center' }]}>
-      <Text style={styles.resultTitle}>{title}</Text>
-      <Text style={styles.resultSub}>{subtitle}</Text>
-      <View style={styles.resultCard}>
-        {lines.map((l) => <Text key={l} style={styles.resultLine}>{l}</Text>)}
-        <Text style={[styles.resultLine, { color: colors.primary }]}>+{xpGained} XP</Text>
-      </View>
-      <BigButton label="Rejouer" onPress={onReplay} />
-      <BigButton label="Accueil" onPress={onHome} color={colors.card} textColor="#fff" />
+      {celebrate ? <Confetti /> : null}
+      <FadeIn from="scale">
+        <Text style={styles.resultTitle}>{title}</Text>
+        <Text style={styles.resultSub}>{subtitle}</Text>
+      </FadeIn>
+      <FadeIn delay={stagger(2, 80)}>
+        <View style={styles.resultCard}>
+          {lines.map((l) => <Text key={l} style={styles.resultLine}>{l}</Text>)}
+          <CountUp style={[styles.resultLine, { color: colors.primary }]} from={0} value={xpGained} prefix="+" suffix=" XP" duration={900} />
+        </View>
+      </FadeIn>
+      <FadeIn delay={stagger(4, 80)}>
+        {onBonusXp ? <RewardButton xp={xpGained} onReward={onBonusXp} /> : null}
+        <BigButton label="Rejouer" onPress={onReplay} />
+        <BigButton label="Accueil" onPress={onHome} color={colors.card} textColor="#fff" />
+      </FadeIn>
     </View>
   );
 }
@@ -186,7 +207,8 @@ const styles = scaledStyles({
   rankedGo: { color: colors.primary, fontWeight: '900', fontSize: 15 },
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  catTile: { width: '48%', aspectRatio: 1.15, borderRadius: 18, padding: 14, marginBottom: 12, justifyContent: 'flex-end' },
+  catCell: { width: '48%', marginBottom: 12 },
+  catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 18, padding: 14, justifyContent: 'flex-end' },
   catEmoji: { fontSize: 38, position: 'absolute', top: 12, left: 14 },
   catName: { color: '#fff', fontSize: 18, fontWeight: '900' },
   catBest: { color: '#ffffffcc', fontSize: 12, fontWeight: '700' },

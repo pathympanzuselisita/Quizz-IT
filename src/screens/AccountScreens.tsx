@@ -21,6 +21,7 @@ import {
   resetPassword,
 } from '../online/account';
 import { AccountState } from '../online/useAccount';
+import { openPrivacyOptions, useAdsState } from '../ads/ads';
 
 /* ---------------- Bienvenue : choix du pseudo ---------------- */
 
@@ -164,6 +165,7 @@ export function ProfileScreen({
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [showLogin, setShowLogin] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const ads = useAdsState();
   const lvl = levelFromXp(profile.xp);
   const ready = account.status === 'ready' ? account : null;
   const rank = rankFromRp(profile.rp);
@@ -239,6 +241,12 @@ export function ProfileScreen({
             </>
           )}
         </View>
+      ) : null}
+
+      {ads.privacyRequired ? (
+        <Text style={styles.link} onPress={() => openPrivacyOptions().catch(() => {})}>
+          Gérer mes choix publicitaires
+        </Text>
       ) : null}
 
       {ready ? (

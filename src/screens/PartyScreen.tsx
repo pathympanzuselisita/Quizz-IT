@@ -5,8 +5,9 @@ import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, QUESTION_TIME_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, BigButton, TimerBar } from '../components/ui';
+import { Confetti, FadeIn } from '../components/anim';
 
-type Props = { players: string[]; categoryId: string; onExit: () => void };
+type Props = { players: string[]; categoryId: string; onExit: (finished?: boolean) => void };
 
 const ROUNDS = 5;
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -66,17 +67,18 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
   if (phase === 'podium') {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>🏆 Podium</Text>
+        <Confetti count={50} />
+        <FadeIn from="scale"><Text style={styles.title}>🏆 Podium</Text></FadeIn>
         <View style={styles.podium}>
           {[1, 0, 2].map((pos) =>
             ranking[pos] ? (
-              <View key={pos} style={styles.podiumCol}>
+              <FadeIn key={pos} from="bottom" distance={60} delay={[700, 350, 0][pos] + 200} style={styles.podiumCol}>
                 <Text style={styles.medal}>{MEDALS[pos]}</Text>
                 <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
                 <View style={[styles.podiumBar, { height: sz([150, 110, 80][pos]), backgroundColor: colors.medals[pos] }]}>
                   <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
                 </View>
-              </View>
+              </FadeIn>
             ) : null,
           )}
         </View>
@@ -85,7 +87,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
             <Text key={r.i} style={styles.rankLine}>{k + 4}. {r.name} — {r.score} pts</Text>
           ))}
         </ScrollView>
-        <BigButton label="Retour à l'accueil" onPress={onExit} />
+        <BigButton label="Retour à l'accueil" onPress={() => onExit(true)} />
       </View>
     );
   }
@@ -101,7 +103,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
           onPress={() => setPhase('question')}
           style={{ alignSelf: 'stretch', marginTop: 30 }}
         />
-        <Text style={styles.quit} onPress={onExit}>Quitter la partie</Text>
+        <Text style={styles.quit} onPress={() => onExit(false)}>Quitter la partie</Text>
       </View>
     );
   }
@@ -121,13 +123,16 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
       </View>
       {phase === 'question' ? <TimerBar progress={progress} /> : <View style={{ height: sz(34) }} />}
 
-      <View style={styles.questionBox}>
-        <Text style={styles.question}>{q.q}</Text>
-      </View>
+      <FadeIn key={String(`${round}-${turn}`)} from="scale">
+        <View style={styles.questionBox}>
+          <Text style={styles.question}>{q.q}</Text>
+        </View>
+      </FadeIn>
 
       {q.answers.map((a, i) => (
         <AnswerButton
           key={i}
+          appearKey={`${round}-${turn}`}
           index={i}
           label={a}
           state={stateFor(i)}

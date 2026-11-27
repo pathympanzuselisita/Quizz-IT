@@ -16,6 +16,8 @@ import { CategoryScreen, HomeScreen, PartySetupScreen, ResultScreen } from './sr
 import { LeaderboardScreen, ProfileScreen, WelcomeScreen } from './src/screens/AccountScreens';
 import { useAccount } from './src/online/useAccount';
 import { recordRankedResult } from './src/online/account';
+import { AdBanner, initAds, onGameFinished } from './src/ads/ads';
+import { ScreenTransition } from './src/components/anim';
 
 // L'écran de démarrage reste affiché jusqu'au chargement du profil (appelé hors composant, comme recommandé)
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,6 +34,11 @@ export default function App() {
   const appReady = !!profile && account.status !== 'loading';
   useEffect(() => {
     if (appReady) SplashScreen.hideAsync().catch(() => {});
+  }, [appReady]);
+
+  // Publicités : consentement puis chargement, une fois l'app affichée
+  useEffect(() => {
+    if (appReady) initAds().catch(() => {});
   }, [appReady]);
   useEffect(() => {
     const id = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), SPLASH_MAX_MS);
@@ -96,6 +103,8 @@ export default function App() {
     );
   }
 
+  const addXp = (bonus: number) => updateProfile((p) => ({ ...p, xp: p.xp + bonus }));
+
   const replay = (s: Screen) => {
     setGameKey((k) => k + 1);
     setScreen(s);
@@ -137,7 +146,7 @@ export default function App() {
           playerName={profile.name}
           withBot={s.name === 'duel'}
           onQuit={home}
-          onFinish={(r) => {
+          onFinish={async (r) => {
             const win = r.me > r.bot;
             const isDuel = s.name === 'duel';
             const xp = r.me + (isDuel ? (win ? 50 : 10) : 5);
@@ -149,6 +158,7 @@ export default function App() {
               losses: p.losses + (isDuel && r.me < r.bot ? 1 : 0),
               bestByCategory: { ...p.bestByCategory, [s.categoryId]: Math.max(p.bestByCategory[s.categoryId] ?? 0, r.me) },
             }));
+            await onGameFinished(); // pub plein écran de temps en temps
             setScreen(
               isDuel
                 ? { name: 'duelResult', categoryId: s.categoryId, me: r.me, bot: r.bot, botName: r.botName, correct: r.correct, total: r.total }
@@ -168,6 +178,8 @@ export default function App() {
           subtitle={`${getCategory(screen.categoryId).emoji} ${getCategory(screen.categoryId).name}`}
           lines={[`${profile.name} : ${screen.me} pts`, `${screen.botName} : ${screen.bot} pts`, `${screen.correct}/${screen.total} bonnes réponses`]}
           xpGained={screen.me + (win ? 50 : 10)}
+          celebrate={win}
+          onBonusXp={addXp}
           onReplay={() => replay({ name: 'duel', categoryId: screen.categoryId })}
           onHome={home}
         />
@@ -181,6 +193,8 @@ export default function App() {
           subtitle={`${getCategory(screen.categoryId).emoji} ${getCategory(screen.categoryId).name}`}
           lines={[`${screen.correct}/${screen.total} bonnes réponses`]}
           xpGained={screen.score + 5}
+          celebrate={screen.correct === screen.total}
+          onBonusXp={addXp}
           onReplay={() => replay({ name: 'solo', categoryId: screen.categoryId })}
           onHome={home}
         />
@@ -190,22 +204,33 @@ export default function App() {
       content = <PartySetupScreen onBack={home} onStart={(players, categoryId) => replay({ name: 'party', players, categoryId })} />;
       break;
     case 'party':
-      content = <PartyScreen key={gameKey} players={screen.players} categoryId={screen.categoryId} onExit={home} />;
+      content = (
+        <PartyScreen
+          key={gameKey}
+          players={screen.players}
+          categoryId={screen.categoryId}
+          onExit={async (finished) => {
+            if (finished) await onGameFinished();
+            home();
+          }}
+        />
+      );
       break;
     case 'online':
       content = (
         <OnlineScreen
           playerName={profile.name}
           onExit={home}
-          onGameEnd={(score, rank, players) =>
+          onGameEnd={(score, rank, players) => {
             updateProfile((p) => ({
               ...p,
               xp: p.xp + score + (rank === 1 ? 50 : 10),
               played: p.played + 1,
               wins: p.wins + (rank === 1 && players > 1 ? 1 : 0),
               losses: p.losses + (rank > 1 ? 1 : 0),
-            }))
-          }
+            }));
+            onGameFinished(); // pub éventuelle par-dessus le podium
+          }}
         />
       );
       break;
@@ -233,9 +258,12 @@ export default function App() {
               // Résultat enregistré sur le serveur (le profil local suit automatiquement)
               try {
                 const { before, after } = await recordRankedResult(account.user.uid, r);
-                setScreen({ name: 'rankedResult', before, after, ...r });
+                await onGameFinished();
+                setScreen({ name: 'rankedResult', before, after, xpGained: xpGain, ...r });
               } catch (e: any) {
+                await onGameFinished();
                 setScreen({
+                  xpGained: xpGain,
                   name: 'rankedResult',
                   before: profile.rp,
                   after: profile.rp,
@@ -261,13 +289,14 @@ export default function App() {
               rankedWins: p.rankedWins + (r.outcome === 'win' ? 1 : 0),
               rankedLosses: p.rankedLosses + (r.outcome === 'loss' ? 1 : 0),
             }));
-            setScreen({ name: 'rankedResult', before, after, ...r });
+            await onGameFinished();
+            setScreen({ name: 'rankedResult', before, after, xpGained: xpGain, ...r });
           }}
         />
       );
       break;
     case 'rankedResult':
-      content = <RankedResultScreen {...screen} onReplay={() => replay({ name: 'rankedMatch' })} onHome={home} />;
+      content = <RankedResultScreen {...screen} onBonusXp={addXp} onReplay={() => replay({ name: 'rankedMatch' })} onHome={home} />;
       break;
     case 'leaderboard':
       content = <LeaderboardScreen account={account} onBack={home} />;
@@ -288,7 +317,8 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={styles.root}>
         <StatusBar style="light" />
-        {content}
+        <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
+        {screen.name === 'home' ? <AdBanner /> : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );
