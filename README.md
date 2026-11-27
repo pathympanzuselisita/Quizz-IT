@@ -59,3 +59,13 @@ Pas besoin de Mac : EAS compile l'app iOS dans le cloud.
 Identifiant iOS : `com.quizzit.app` (dans `app.json`). L'app est réglée pour iPhone uniquement (`supportsTablet: false`), ce qui évite de devoir fournir des captures iPad.
 
 Astuce : `eas build --platform all` compile Android et iOS en une seule commande.
+
+## Politique de confidentialité (GitHub Pages)
+La page est dans `docs/confidentialite.html` (accueil : `docs/index.html`).
+1. Remplace les passages entre crochets `[...]` (éditeur, email, adresse, région Firebase).
+2. Pousse le projet sur GitHub, puis **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs` → Save**.
+3. Après 1 à 2 minutes, les adresses sont :
+   - Politique : `https://<ton-compte>.github.io/<nom-du-depot>/confidentialite.html`
+   - Suppression du compte (demandée par Google Play) : `https://<ton-compte>.github.io/<nom-du-depot>/confidentialite.html#suppression`
+
+GitHub Pages gratuit nécessite un dépôt **public** (ou un abonnement GitHub Pro pour un dépôt privé).

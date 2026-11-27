@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité — Quizz It</title>
+<meta name="description" content="Politique de confidentialité de l'application Quizz It : données collectées, utilisation, conservation, suppression du compte et vos droits.">
+<style>
+  :root {
+    --bg: #f7f5fc;
+    --surface: #ffffff;
+    --text: #1d1433;
+    --muted: #5d5378;
+    --accent: #5b2bb5;
+    --accent-soft: #efe8fb;
+    --border: #e2dbf0;
+    --highlight: #ffc93c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1037;
+      --surface: #241648;
+      --text: #f4f0ff;
+      --muted: #b9a9e6;
+      --accent: #ffc93c;
+      --accent-soft: #2f1e5c;
+      --border: #3a2672;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    background: #1b1037;
+    color: #fff;
+    padding: 40px 16px 32px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  .logo { font-size: 28px; font-weight: 900; margin: 0; color: #fff; }
+  .logo span { color: #ffc93c; }
+  h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.2; margin: 12px 0 8px; }
+  .updated { color: #b9a9e6; margin: 0; }
+  nav {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 24px 0 8px;
+  }
+  nav strong { display: block; margin-bottom: 6px; }
+  nav ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; }
+  @media (max-width: 560px) { nav ol { columns: 1; } }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { padding-bottom: 48px; }
+  section { padding-top: 12px; }
+  h2 {
+    font-size: 21px;
+    margin: 28px 0 10px;
+    padding-top: 8px;
+    scroll-margin-top: 16px;
+  }
+  p, li { color: var(--text); }
+  a { color: var(--accent); }
+  .table-scroll { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: 0; }
+  th { background: var(--accent-soft); font-weight: 700; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--highlight);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+  }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding: 20px 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="logo">Quizz <span>It</span></p>
+    <h1>Politique de confidentialité</h1>
+    <p class="updated">Dernière mise à jour : 27 novembre 2026</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav aria-label="Sommaire">
+    <strong>Sommaire</strong>
+    <ol>
+      <li><a href="#qui">Qui sommes-nous ?</a></li>
+      <li><a href="#donnees">Données collectées</a></li>
+      <li><a href="#finalites">Pourquoi nous les utilisons</a></li>
+      <li><a href="#public">Ce que les autres joueurs voient</a></li>
+      <li><a href="#hebergement">Hébergement et sous-traitant</a></li>
+      <li><a href="#suppression">Conservation et suppression du compte</a></li>
+      <li><a href="#non">Ce que Quizz It ne fait pas</a></li>
+      <li><a href="#securite">Sécurité</a></li>
+      <li><a href="#mineurs">Mineurs</a></li>
+      <li><a href="#droits">Vos droits</a></li>
+      <li><a href="#contact">Modifications et contact</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="qui">
+      <h2>1. Qui sommes-nous ?</h2>
+      <p>Quizz It est un jeu de quiz pour Android et iPhone, édité par <strong>[Nom de l'éditeur ou raison sociale]</strong>, [adresse postale] (« nous »). Nous sommes responsables du traitement des données décrites ici.</p>
+      <p>Cette politique explique quelles données l'application collecte, pourquoi, combien de temps elles sont gardées et comment exercer vos droits. Elle s'applique à l'application mobile Quizz It et à ses modes en ligne.</p>
+      <p>Contact pour toute question sur vos données : <strong>[adresse email de contact]</strong>.</p>
+    </section>
+
+    <section id="donnees">
+      <h2>2. Données collectées</h2>
+      <p>Nous collectons uniquement ce qui est nécessaire pour jouer, enregistrer votre classement et vous permettre de retrouver votre compte.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Donnée</th><th>Obligatoire ?</th><th>Où elle est stockée</th></tr></thead>
+          <tbody>
+            <tr><td>Pseudo choisi</td><td>Oui</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Identifiant technique de compte (généré automatiquement)</td><td>Oui</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Adresse email et mot de passe</td><td>Non, seulement si vous sécurisez votre compte</td><td>Serveur (Firebase Authentication). Le mot de passe est chiffré par Firebase : nous n'y avons jamais accès.</td></tr>
+            <tr><td>Statistiques classées : points de classement, record, victoires, défaites, nombre de matchs, date du dernier match</td><td>Oui, si vous jouez en classé</td><td>Serveur (Firebase)</td></tr>
+            <tr><td>Données de partie en ligne : code du salon, pseudo, réponses choisies, temps de réponse, scores</td><td>Oui, pendant une partie en ligne</td><td>Serveur (Firebase), le temps de la partie</td></tr>
+            <tr><td>Niveau, XP, statistiques hors classement, records par thème</td><td>Oui</td><td>Uniquement sur votre téléphone</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nous ne collectons <strong>pas</strong> : votre nom réel, votre numéro de téléphone, votre position, vos contacts, vos photos, l'identifiant publicitaire de votre appareil ni votre historique de navigation.</p>
+    </section>
+
+    <section id="finalites">
+      <h2>3. Pourquoi nous utilisons vos données</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Finalité</th><th>Données utilisées</th><th>Base légale (RGPD)</th></tr></thead>
+          <tbody>
+            <tr><td>Créer et gérer votre compte</td><td>Pseudo, identifiant, email (facultatif)</td><td>Exécution du contrat (conditions d'utilisation du jeu)</td></tr>
+            <tr><td>Faire fonctionner les parties en ligne et le mode classé</td><td>Pseudo, données de partie, statistiques classées</td><td>Exécution du contrat</td></tr>
+            <tr><td>Afficher le classement mondial</td><td>Pseudo, statistiques classées</td><td>Exécution du contrat</td></tr>
+            <tr><td>Vous permettre de récupérer votre compte (mot de passe oublié)</td><td>Email</td><td>Exécution du contrat</td></tr>
+            <tr><td>Lutter contre la triche et les abus</td><td>Statistiques classées, date du dernier match</td><td>Intérêt légitime : garantir un classement équitable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nous n'utilisons pas vos données pour de la publicité, du profilage ou des décisions automatisées ayant un effet juridique sur vous. Nous ne vous envoyons pas d'emails marketing : le seul email possible est celui de réinitialisation du mot de passe, que vous demandez vous-même.</p>
+    </section>
+
+    <section id="public">
+      <h2>4. Ce que les autres joueurs voient</h2>
+      <p>Votre <strong>pseudo</strong>, votre <strong>rang</strong>, vos <strong>points de classement</strong> et votre nombre de <strong>victoires et défaites classées</strong> sont publics : ils apparaissent dans le classement mondial et pendant les parties en ligne. Pendant une partie, les autres joueurs voient aussi vos scores.</p>
+      <p>Votre adresse email et votre identifiant technique ne sont jamais affichés aux autres joueurs. Choisissez un pseudo qui ne révèle pas votre identité réelle si vous souhaitez rester anonyme.</p>
+    </section>
+
+    <section id="hebergement">
+      <h2>5. Hébergement et sous-traitant</h2>
+      <p>Vos données en ligne sont hébergées par <strong>Google Firebase</strong> (Google Ireland Limited / Google LLC), notre unique sous-traitant, via deux services :</p>
+      <ul>
+        <li><strong>Firebase Realtime Database</strong> : profil, classement et parties en ligne, hébergés dans l'Union européenne (région [europe-west1, Belgique — à confirmer selon votre projet]).</li>
+        <li><strong>Firebase Authentication</strong> : identifiant de compte, email et mot de passe chiffré.</li>
+      </ul>
+      <p>Certaines données peuvent être traitées par Google hors de l'Union européenne, notamment aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne et par le cadre de protection des données UE–États-Unis auquel Google adhère. Voir la <a href="https://policies.google.com/privacy">politique de confidentialité de Google</a> et les <a href="https://firebase.google.com/terms/data-processing-terms">conditions de traitement des données Firebase</a>.</p>
+      <p>Nous ne vendons, ne louons et ne partageons vos données avec aucun autre tiers, sauf obligation légale (par exemple sur demande d'une autorité judiciaire).</p>
+    </section>
+
+    <section id="suppression">
+      <h2>6. Durée de conservation et suppression</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Données</th><th>Durée de conservation</th></tr></thead>
+          <tbody>
+            <tr><td>Compte, pseudo, email, statistiques classées</td><td>Jusqu'à la suppression de votre compte</td></tr>
+            <tr><td>Données d'une partie en ligne</td><td>Supprimées quand l'hôte quitte la partie ; les salons abandonnés sont effacés sous [30 jours]</td></tr>
+            <tr><td>Données stockées sur le téléphone</td><td>Jusqu'à la désinstallation de l'application</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p style="margin:0"><strong>Supprimer votre compte vous-même :</strong> dans l'application, ouvrez <strong>Profil → Supprimer mon compte</strong>, puis confirmez. Votre profil, votre pseudo, vos statistiques classées et vos identifiants de connexion sont effacés immédiatement et définitivement. Votre pseudo redevient disponible pour les autres joueurs.</p>
+      </div>
+      <p>Si vous ne pouvez plus accéder à l'application, écrivez-nous à <strong>[adresse email de contact]</strong> en indiquant votre pseudo : nous supprimerons votre compte sous 30 jours.</p>
+    </section>
+
+    <section id="non">
+      <h2>7. Ce que Quizz It ne fait pas</h2>
+      <ul>
+        <li>Pas de publicité et pas de régie publicitaire.</li>
+        <li>Pas d'outil de mesure d'audience ni de suivi de votre activité dans d'autres applications ou sites.</li>
+        <li>Pas de revente ni de location de vos données.</li>
+        <li>Pas d'accès à votre position, à votre appareil photo, à votre micro ou à vos contacts.</li>
+        <li>Pas d'achats intégrés, donc aucune donnée de paiement.</li>
+      </ul>
+    </section>
+
+    <section id="securite">
+      <h2>8. Sécurité</h2>
+      <p>Toutes les communications entre l'application et nos serveurs sont chiffrées (HTTPS/TLS). Les mots de passe sont gérés et chiffrés par Firebase Authentication : nous ne les voyons jamais.</p>
+      <p>Des règles d'accès côté serveur empêchent un joueur de lire ou modifier le compte d'un autre, de prendre le pseudo d'un autre ou de fausser son classement. Aucun système n'étant infaillible, nous vous recommandons d'utiliser un mot de passe que vous n'utilisez nulle part ailleurs. En cas de violation de données présentant un risque pour vous, nous vous en informerons ainsi que la CNIL dans les délais légaux.</p>
+    </section>
+
+    <section id="mineurs">
+      <h2>9. Mineurs</h2>
+      <p>Quizz It n'est pas destiné aux enfants de moins de 13 ans. En France, un mineur de moins de 15 ans doit avoir l'accord d'un parent ou tuteur avant d'associer une adresse email à son compte.</p>
+      <p>Si vous êtes parent et pensez que votre enfant nous a fourni des données sans votre accord, contactez-nous à <strong>[adresse email de contact]</strong> : nous supprimerons son compte.</p>
+    </section>
+
+    <section id="droits">
+      <h2>10. Vos droits</h2>
+      <p>Conformément au RGPD et à la loi Informatique et Libertés, vous disposez des droits suivants :</p>
+      <ul>
+        <li><strong>Accès</strong> : obtenir une copie de vos données.</li>
+        <li><strong>Rectification</strong> : corriger vos données. Vous pouvez changer votre pseudo directement dans Profil.</li>
+        <li><strong>Effacement</strong> : supprimer votre compte depuis Profil, ou sur demande.</li>
+        <li><strong>Portabilité</strong> : recevoir vos données dans un format lisible par machine.</li>
+        <li><strong>Opposition et limitation</strong> : vous opposer à un traitement fondé sur notre intérêt légitime ou en demander la limitation.</li>
+        <li><strong>Directives post-mortem</strong> : définir le sort de vos données après votre décès.</li>
+      </ul>
+      <p>Pour exercer ces droits, écrivez à <strong>[adresse email de contact]</strong> en indiquant votre pseudo. Nous répondons sous un mois.</p>
+      <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez déposer une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a> (3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07).</p>
+    </section>
+
+    <section id="contact">
+      <h2>11. Modifications et contact</h2>
+      <p>Nous pouvons mettre à jour cette politique, par exemple si l'application évolue. La date de dernière mise à jour figure en haut de la page. En cas de changement important, nous vous préviendrons dans l'application avant qu'il s'applique.</p>
+      <p>Contact : <strong>[Nom de l'éditeur]</strong>, <strong>[adresse email de contact]</strong>, [adresse postale].</p>
+    </section>
+  </main>
+
+  <footer>© 2026 Quizz It · <a href="./">Accueil</a></footer>
+</div>
+</body>
+</html>
