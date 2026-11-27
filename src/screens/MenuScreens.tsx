@@ -16,6 +16,7 @@ export function HomeScreen({
   onParty,
   onOnline,
   onRanked,
+  onLeaderboard,
   onProfile,
 }: {
   profile: Profile;
@@ -24,6 +25,7 @@ export function HomeScreen({
   onParty: () => void;
   onOnline: () => void;
   onRanked: () => void;
+  onLeaderboard: () => void;
   onProfile: () => void;
 }) {
   const lvl = levelFromXp(profile.xp);
@@ -51,6 +53,7 @@ export function HomeScreen({
         </View>
         <Text style={styles.rankedGo}>JOUER ›</Text>
       </Pressable>
+      <BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" />
       <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.answers[0]} textColor="#fff" />
       <BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} />
       <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.answers[1]} textColor="#fff" />
@@ -162,40 +165,6 @@ export function PartySetupScreen({ onStart, onBack }: { onStart: (players: strin
       ) : null}
       <BigButton label="Continuer" onPress={() => setStep('category')} />
     </ScrollView>
-  );
-}
-
-/* ---------------- Profil ---------------- */
-
-export function ProfileScreen({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile) => void; onBack: () => void }) {
-  const [name, setName] = useState(profile.name);
-  const lvl = levelFromXp(profile.xp);
-  const ratio = profile.wins + profile.losses > 0 ? Math.round((profile.wins / (profile.wins + profile.losses)) * 100) : 0;
-  return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.back} onPress={onBack}>‹ Retour</Text>
-      <Text style={styles.h1}>Mon profil</Text>
-      <Text style={styles.label}>Pseudo</Text>
-      <TextInput value={name} onChangeText={setName} style={styles.input} maxLength={16} placeholderTextColor={colors.textDim} />
-      <View style={styles.statsGrid}>
-        <Stat label="Niveau" value={lvl.level} />
-        <Stat label="XP" value={profile.xp} />
-        <Stat label="Parties" value={profile.played} />
-        <Stat label="Victoires" value={profile.wins} />
-        <Stat label="Défaites" value={profile.losses} />
-        <Stat label="% victoires" value={`${ratio}%`} />
-      </View>
-      <BigButton label="Enregistrer" onPress={() => onSave({ ...profile, name: name.trim() || 'Joueur' })} />
-    </ScrollView>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.dim}>{label}</Text>
-    </View>
   );
 }
 

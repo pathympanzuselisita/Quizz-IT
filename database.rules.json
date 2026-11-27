@@ -26,6 +26,23 @@
           }
         }
       }
+    },
+    "users": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "rp"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name','rp','bestRp','wins','losses','games','lastMatchAt']) && newData.child('name').isString() && root.child('usernames').child(newData.child('name').val().toLowerCase()).val() === auth.uid && newData.child('rp').isNumber() && newData.child('rp').val() >= 0 && ((!data.exists() && newData.child('rp').val() === 0 && newData.child('bestRp').val() === 0 && newData.child('wins').val() === 0 && newData.child('losses').val() === 0 && newData.child('games').val() === 0 && newData.child('lastMatchAt').val() === 0) || (data.exists() && newData.child('rp').val() === data.child('rp').val() && newData.child('bestRp').val() === data.child('bestRp').val() && newData.child('wins').val() === data.child('wins').val() && newData.child('losses').val() === data.child('losses').val() && newData.child('games').val() === data.child('games').val() && newData.child('lastMatchAt').val() === data.child('lastMatchAt').val()) || (data.exists() && newData.child('games').val() === data.child('games').val() + 1 && newData.child('wins').val() >= data.child('wins').val() && newData.child('losses').val() >= data.child('losses').val() && newData.child('wins').val() + newData.child('losses').val() <= data.child('wins').val() + data.child('losses').val() + 1 && newData.child('lastMatchAt').val() === now && newData.child('rp').val() - data.child('rp').val() <= 45 && newData.child('rp').val() - data.child('rp').val() >= -25 && (newData.child('rp').val() <= data.child('rp').val() || now - data.child('lastMatchAt').val() >= 25000) && (newData.child('bestRp').val() === data.child('bestRp').val() || newData.child('bestRp').val() === newData.child('rp').val()) && newData.child('bestRp').val() >= newData.child('rp').val() && newData.child('bestRp').val() >= data.child('bestRp').val()))"
+      }
+    },
+    "usernames": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))",
+        ".validate": "newData.isString() && $name.matches(/^[a-z0-9_\\-àâäéèêëîïôöùûüç]{3,16}$/)"
+      }
     }
   }
 }

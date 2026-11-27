@@ -1,10 +1,6 @@
-import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
-import { Auth, connectAuthEmulator, inMemoryPersistence, initializeAuth, signInAnonymously } from 'firebase/auth';
+import { signInAnonymously } from 'firebase/auth';
 import {
-  connectDatabaseEmulator,
-  Database,
   get,
-  getDatabase,
   onDisconnect,
   onValue,
   ref,
@@ -17,7 +13,7 @@ import {
 import { drawQuestions } from '../data/questions';
 import { computePoints } from '../game';
 import { Question } from '../types';
-import { emulatorHost, firebaseConfig } from './firebaseConfig';
+import { services, waitForAuth } from './firebase';
 
 export const ONLINE_QUESTIONS = 10;
 
@@ -37,31 +33,11 @@ export type Room = {
   answers?: Record<string, Record<string, RoomAnswer>>; // clé "q0", "q1"… → uid → réponse
 };
 
-let app: FirebaseApp | null = null;
-let auth: Auth | null = null;
-let db: Database | null = null;
-
-function services() {
-  if (!app) {
-    const cfg = emulatorHost
-      ? { ...firebaseConfig, apiKey: 'demo-key', projectId: 'demo-quizzit', databaseURL: `http://${emulatorHost}:9000?ns=demo-quizzit` }
-      : firebaseConfig;
-    app = getApps()[0] ?? initializeApp(cfg);
-    // Session anonyme en mémoire : un nouvel identifiant à chaque lancement, aucune inscription demandée.
-    auth = initializeAuth(app, { persistence: inMemoryPersistence });
-    db = getDatabase(app);
-    if (emulatorHost) {
-      connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
-      connectDatabaseEmulator(db, emulatorHost, 9000);
-    }
-  }
-  return { auth: auth!, db: db! };
-}
-
 /** Connexion anonyme, renvoie l'identifiant du joueur. */
 export async function signIn(): Promise<string> {
   const { auth } = services();
-  if (auth.currentUser) return auth.currentUser.uid;
+  const restored = await waitForAuth();
+  if (restored) return restored.uid;
   const cred = await signInAnonymously(auth);
   return cred.user.uid;
 }

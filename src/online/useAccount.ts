@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { CloudUser, ensureSignedIn, onAccountChange, subscribeUser } from './account';
+import { isConfigured } from './firebaseConfig';
+
+export type AccountState =
+  | { status: 'off' } // Firebase non configuré : tout reste local
+  | { status: 'loading' }
+  | { status: 'offline' } // pas de connexion : on joue quand même
+  | { status: 'needsName'; user: User }
+  | { status: 'ready'; user: User; cloud: CloudUser };
+
+const OFFLINE_AFTER_MS = 8000;
+
+/** Suit la session du joueur et son profil serveur en temps réel. */
+export function useAccount(): AccountState {
+  const [state, setState] = useState<AccountState>(isConfigured ? { status: 'loading' } : { status: 'off' });
+
+  useEffect(() => {
+    if (!isConfigured) return;
+    let unsubUser: (() => void) | null = null;
+    let resolved = false;
+    const timer = setTimeout(() => {
+      if (!resolved) setState({ status: 'offline' });
+    }, OFFLINE_AFTER_MS);
+
+    const unsubAuth = onAccountChange((user) => {
+      unsubUser?.();
+      unsubUser = null;
+      if (!user) {
+        // Première ouverture (ou déconnexion) : compte invité automatique
+        ensureSignedIn().catch(() => setState({ status: 'offline' }));
+        return;
+      }
+      unsubUser = subscribeUser(user.uid, (cloud) => {
+        resolved = true;
+        setState(cloud ? { status: 'ready', user, cloud } : { status: 'needsName', user });
+      });
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubAuth();
+      unsubUser?.();
+    };
+  }, []);
+
+  return state;
+}

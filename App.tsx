@@ -11,12 +11,16 @@ import PartyScreen from './src/screens/PartyScreen';
 import OnlineScreen from './src/screens/OnlineScreen';
 import { RankedHubScreen, RankedMatchScreen, RankedOutcome, RankedResultScreen } from './src/screens/RankedScreens';
 import { rpDelta } from './src/ranked';
-import { CategoryScreen, HomeScreen, PartySetupScreen, ProfileScreen, ResultScreen } from './src/screens/MenuScreens';
+import { CategoryScreen, HomeScreen, PartySetupScreen, ResultScreen } from './src/screens/MenuScreens';
+import { LeaderboardScreen, ProfileScreen, WelcomeScreen } from './src/screens/AccountScreens';
+import { useAccount } from './src/online/useAccount';
+import { recordRankedResult } from './src/online/account';
 
 export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [gameKey, setGameKey] = useState(0);
+  const account = useAccount();
 
   useEffect(() => {
     loadProfile().then(setProfile);
@@ -32,6 +36,20 @@ export default function App() {
 
   const home = useCallback(() => setScreen({ name: 'home' }), []);
 
+  // Le serveur fait foi pour le pseudo et le classement
+  const cloud = account.status === 'ready' ? account.cloud : null;
+  useEffect(() => {
+    if (!cloud) return;
+    updateProfile((p) => ({
+      ...p,
+      name: cloud.name,
+      rp: cloud.rp,
+      bestRp: cloud.bestRp,
+      rankedWins: cloud.wins,
+      rankedLosses: cloud.losses,
+    }));
+  }, [cloud, updateProfile]);
+
   // Bouton retour Android : revient à l'accueil plutôt que de quitter l'app
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -43,11 +61,22 @@ export default function App() {
     return () => sub.remove();
   }, [screen, home]);
 
-  if (!profile) {
+  if (!profile || account.status === 'loading') {
     return (
       <View style={[styles.root, { justifyContent: 'center' }]}>
         <ActivityIndicator color={colors.primary} size="large" />
       </View>
+    );
+  }
+
+  if (account.status === 'needsName') {
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.root}>
+          <StatusBar style="light" />
+          <WelcomeScreen suggested={profile.name} />
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
@@ -67,6 +96,7 @@ export default function App() {
           onParty={() => setScreen({ name: 'partySetup' })}
           onOnline={() => setScreen({ name: 'online' })}
           onRanked={() => setScreen({ name: 'ranked' })}
+          onLeaderboard={() => setScreen({ name: 'leaderboard' })}
           onProfile={() => setScreen({ name: 'profile' })}
         />
       );
@@ -164,7 +194,15 @@ export default function App() {
       );
       break;
     case 'ranked':
-      content = <RankedHubScreen profile={profile} onBack={home} onPlay={() => replay({ name: 'rankedMatch' })} />;
+      content = (
+        <RankedHubScreen
+          profile={profile}
+          onBack={home}
+          onPlay={() => replay({ name: 'rankedMatch' })}
+          onLeaderboard={() => setScreen({ name: 'leaderboard' })}
+          blockedReason={account.status === 'offline' ? 'Connexion internet requise pour jouer en classé.' : undefined}
+        />
+      );
       break;
     case 'rankedMatch':
       content = (
@@ -172,7 +210,26 @@ export default function App() {
           key={gameKey}
           profile={profile}
           onCancel={() => setScreen({ name: 'ranked' })}
-          onFinish={(r: RankedOutcome) => {
+          onFinish={async (r: RankedOutcome) => {
+            const xpGain = Math.max(0, r.me) + (r.outcome === 'win' ? 50 : 10);
+            updateProfile((p) => ({ ...p, xp: p.xp + xpGain, played: p.played + 1 }));
+            if (account.status === 'ready') {
+              // Résultat enregistré sur le serveur (le profil local suit automatiquement)
+              try {
+                const { before, after } = await recordRankedResult(account.user.uid, r);
+                setScreen({ name: 'rankedResult', before, after, ...r });
+              } catch (e: any) {
+                setScreen({
+                  name: 'rankedResult',
+                  before: profile.rp,
+                  after: profile.rp,
+                  ...r,
+                  note: `Résultat non enregistré : ${e?.message ?? 'erreur réseau'}`,
+                });
+              }
+              return;
+            }
+            // Mode sans serveur : classement local uniquement
             const before = profile.rp;
             const delta =
               r.outcome === 'draw'
@@ -180,15 +237,13 @@ export default function App() {
                 : r.outcome === 'win'
                   ? rpDelta(before, Math.max(r.me, r.opp + 1), r.opp, r.perfect)
                   : rpDelta(before, 0, 1, false);
-            const after = before + delta;
+            const after = Math.max(0, before + delta);
             updateProfile((p) => ({
               ...p,
               rp: after,
               bestRp: Math.max(p.bestRp, after),
               rankedWins: p.rankedWins + (r.outcome === 'win' ? 1 : 0),
               rankedLosses: p.rankedLosses + (r.outcome === 'loss' ? 1 : 0),
-              xp: p.xp + Math.max(0, r.me) + (r.outcome === 'win' ? 50 : 10),
-              played: p.played + 1,
             }));
             setScreen({ name: 'rankedResult', before, after, ...r });
           }}
@@ -198,15 +253,16 @@ export default function App() {
     case 'rankedResult':
       content = <RankedResultScreen {...screen} onReplay={() => replay({ name: 'rankedMatch' })} onHome={home} />;
       break;
+    case 'leaderboard':
+      content = <LeaderboardScreen account={account} onBack={home} />;
+      break;
     case 'profile':
       content = (
         <ProfileScreen
           profile={profile}
+          account={account}
           onBack={home}
-          onSave={(p) => {
-            updateProfile(() => p);
-            home();
-          }}
+          onSaveLocalName={(name) => updateProfile((p) => ({ ...p, name }))}
         />
       );
       break;

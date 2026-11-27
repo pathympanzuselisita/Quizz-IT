@@ -36,6 +36,7 @@ export type Screen =
   | { name: 'party'; players: string[]; categoryId: string }
   | { name: 'online' }
   | { name: 'ranked' }
+  | { name: 'leaderboard' }
   | { name: 'rankedMatch' }
   | ({ name: 'rankedResult'; before: number; after: number } & import('./screens/RankedScreens').RankedOutcome)
   | { name: 'profile' };

@@ -36,7 +36,19 @@ export function RankBadge({ rp, size = 'big' }: { rp: number; size?: 'big' | 'sm
 
 /* ---------------- Accueil du mode classé ---------------- */
 
-export function RankedHubScreen({ profile, onPlay, onBack }: { profile: Profile; onPlay: () => void; onBack: () => void }) {
+export function RankedHubScreen({
+  profile,
+  onPlay,
+  onBack,
+  onLeaderboard,
+  blockedReason,
+}: {
+  profile: Profile;
+  onPlay: () => void;
+  onBack: () => void;
+  onLeaderboard: () => void;
+  blockedReason?: string;
+}) {
   const r = rankFromRp(profile.rp);
   const total = profile.rankedWins + profile.rankedLosses;
   return (
@@ -64,7 +76,9 @@ export function RankedHubScreen({ profile, onPlay, onBack }: { profile: Profile;
         </View>
       </View>
 
-      <BigButton label="⚔️  Trouver un adversaire" onPress={onPlay} />
+      <BigButton label="⚔️  Trouver un adversaire" onPress={onPlay} disabled={!!blockedReason} />
+      {blockedReason ? <Text style={[styles.dim, { textAlign: 'center', color: colors.bad }]}>{blockedReason}</Text> : null}
+      <BigButton label="🌍  Classement mondial" onPress={onLeaderboard} color={colors.card} textColor="#fff" />
       <Text style={styles.rules}>
         Duel de {RANKED_QUESTIONS} questions, thèmes mélangés. Victoire : tu gagnes des PC (bonus si tu écrases ton
         adversaire ou fais un sans-faute). Défaite ou abandon : tu en perds. Plus ton rang est élevé, plus les adversaires

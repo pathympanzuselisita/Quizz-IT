@@ -2,6 +2,14 @@
 
 Jeu de quiz mobile (Android / iOS) fait avec Expo + React Native.
 
+## Comptes et classement mondial
+- Au premier lancement, le joueur choisit un **pseudo unique** : un compte invité est créé automatiquement (aucun formulaire).
+- Dans **Profil**, il peut **sécuriser son compte** avec un email + mot de passe pour le retrouver sur un autre téléphone (« J'ai déjà un compte »), changer de pseudo, se déconnecter ou **supprimer son compte** (obligatoire pour l'App Store).
+- Les points de classement (PC) sont stockés sur le serveur. **🌍 Classement mondial** : top 100 + ta position mondiale.
+- Anti-triche (règles `database.rules.json`) : un joueur ne peut modifier que son propre profil, chaque match change les PC de -25 à +45 au maximum, une victoire ne peut être enregistrée que toutes les 25 s, et le record ne peut pas être gonflé.
+  Limite : les matchs se jouent sur le téléphone, donc un tricheur très motivé pourrait encore monter lentement. Pour une vérification totale côté serveur, il faudra des Cloud Functions (forfait Firebase Blaze).
+- Le niveau/XP et les stats hors classé restent propres à chaque téléphone.
+
 ## Modes de jeu
 - **🏅 Classé** : duel de 7 questions (thèmes mélangés) contre un vrai joueur trouvé en ligne, ou un adversaire simulé de ton niveau si personne n'est disponible sous 12 s. Gagne des points de classement (PC) pour monter : Bronze → Argent → Or → Platine → Diamant → Maître → Champion (3 divisions III/II/I par rang). Abandon = défaite. Réglages dans `src/ranked.ts`.
 - **🌐 En ligne** : un joueur crée une partie et reçoit un code à 6 chiffres ; ses amis le saisissent sur leur propre téléphone (iPhone ou Android, n'importe où). Questions en direct, classement après chaque question, podium final.
@@ -20,7 +28,7 @@ Les questions sont dans `src/data/questions.ts` et `src/data/questionsExtra.ts` 
 
 ## Activer le mode en ligne (Firebase, gratuit)
 1. Va sur https://console.firebase.google.com → **Ajouter un projet** (« quizz-it »).
-2. **Build → Authentication → Commencer → Anonyme → Activer.**
+2. **Build → Authentication → Commencer** : active **Anonyme** et **Adresse e-mail/Mot de passe**.
 3. **Build → Realtime Database → Créer une base** (région Europe), en mode verrouillé.
 4. Onglet **Règles** : colle le contenu de `database.rules.json` → Publier.
 5. **Paramètres du projet → Vos applications → icône Web `</>`** → copie la config dans `src/online/firebaseConfig.ts`.
