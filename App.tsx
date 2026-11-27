@@ -8,6 +8,7 @@ import { defaultProfile, loadProfile, saveProfile } from './src/storage';
 import { getCategory } from './src/data/questions';
 import GameScreen from './src/screens/GameScreen';
 import PartyScreen from './src/screens/PartyScreen';
+import OnlineScreen from './src/screens/OnlineScreen';
 import { CategoryScreen, HomeScreen, PartySetupScreen, ProfileScreen, ResultScreen } from './src/screens/MenuScreens';
 
 export default function App() {
@@ -61,6 +62,7 @@ export default function App() {
           onDuel={() => setScreen({ name: 'categories', mode: 'duel' })}
           onSolo={() => setScreen({ name: 'categories', mode: 'solo' })}
           onParty={() => setScreen({ name: 'partySetup' })}
+          onOnline={() => setScreen({ name: 'online' })}
           onProfile={() => setScreen({ name: 'profile' })}
         />
       );
@@ -139,6 +141,23 @@ export default function App() {
       break;
     case 'party':
       content = <PartyScreen key={gameKey} players={screen.players} categoryId={screen.categoryId} onExit={home} />;
+      break;
+    case 'online':
+      content = (
+        <OnlineScreen
+          playerName={profile.name}
+          onExit={home}
+          onGameEnd={(score, rank, players) =>
+            updateProfile((p) => ({
+              ...p,
+              xp: p.xp + score + (rank === 1 ? 50 : 10),
+              played: p.played + 1,
+              wins: p.wins + (rank === 1 && players > 1 ? 1 : 0),
+              losses: p.losses + (rank > 1 ? 1 : 0),
+            }))
+          }
+        />
+      );
       break;
     case 'profile':
       content = (

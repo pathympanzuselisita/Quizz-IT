@@ -30,4 +30,5 @@ export type Screen =
   | { name: 'soloResult'; categoryId: string; score: number; correct: number; total: number }
   | { name: 'partySetup' }
   | { name: 'party'; players: string[]; categoryId: string }
+  | { name: 'online' }
   | { name: 'profile' };

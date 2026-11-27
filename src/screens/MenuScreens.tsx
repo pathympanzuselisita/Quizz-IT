@@ -13,12 +13,14 @@ export function HomeScreen({
   onDuel,
   onSolo,
   onParty,
+  onOnline,
   onProfile,
 }: {
   profile: Profile;
   onDuel: () => void;
   onSolo: () => void;
   onParty: () => void;
+  onOnline: () => void;
   onProfile: () => void;
 }) {
   const lvl = levelFromXp(profile.xp);
@@ -37,6 +39,7 @@ export function HomeScreen({
         <Text style={styles.dim}>›</Text>
       </Pressable>
 
+      <BigButton label="🌐  Jouer en ligne" onPress={onOnline} color={colors.answers[0]} textColor="#fff" />
       <BigButton label="⚔️  Duel 1 contre 1" onPress={onDuel} />
       <BigButton label="🎯  Entraînement solo" onPress={onSolo} color={colors.answers[1]} textColor="#fff" />
       <BigButton label="🎉  Mode soirée (2-8 joueurs)" onPress={onParty} color={colors.answers[3]} textColor="#fff" />
