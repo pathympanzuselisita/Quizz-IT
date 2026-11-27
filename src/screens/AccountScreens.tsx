@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors } from '../theme';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
 import { levelFromXp } from '../storage';
@@ -386,7 +386,7 @@ function Row({ row, mine, positionLabel }: { row: LeaderboardRow; mine?: boolean
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { padding: 16, paddingBottom: 40 },
   logo: { color: colors.text, fontSize: 52, fontWeight: '900', textAlign: 'center', marginBottom: 6 },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },

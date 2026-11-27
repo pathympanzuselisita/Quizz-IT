@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
+import { ActivityIndicator, Animated, ScrollView, Text, View } from 'react-native';
+import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
 import { makeBot } from '../game';
@@ -27,7 +27,7 @@ export function RankBadge({ rp, size = 'big' }: { rp: number; size?: 'big' | 'sm
           { borderColor: r.tier.color, shadowColor: r.tier.color },
         ]}
       >
-        <Text style={{ fontSize: big ? 56 : 26 }}>{r.tier.emoji}</Text>
+        <Text style={{ fontSize: sz(big ? 56 : 26) }}>{r.tier.emoji}</Text>
       </View>
       <Text style={[big ? styles.badgeLabelBig : styles.badgeLabelSmall, { color: r.tier.color }]}>{r.label}</Text>
     </View>
@@ -420,7 +420,7 @@ export function RankedResultScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { padding: 16, paddingBottom: 40 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },

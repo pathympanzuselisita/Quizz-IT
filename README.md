@@ -75,3 +75,7 @@ GitHub Pages gratuit nécessite un dépôt **public** (ou un abonnement GitHub P
 - Icône et écran de démarrage : `assets/` (configurés dans `app.json`, plugin `expo-splash-screen`). L'écran de démarrage reste affiché jusqu'au chargement du profil (3 s maximum).
 - Visuels Google Play : `store/play-icon-512.png`, `store/play-feature-1024x500.png`.
 - Planche de présentation : `store/planche-icone.png` ; tous les fichiers de l'icône : `store/quizz-it-icone.zip`.
+- Présentation PowerPoint du projet : `store/Quizz-It-presentation.pptx`.
+
+## Taille adaptée à l'écran
+Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont définies pour un écran de 390 × 844 points et adaptées automatiquement à chaque téléphone via `scaledStyles` et `sz` (`src/theme.ts`), entre ×0,8 et ×1,3.

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { answerLetters, colors } from '../theme';
+import { Animated, Pressable, Text, View, ViewStyle } from 'react-native';
+import { answerLetters, colors, scaledStyles, sz } from '../theme';
 
 export function BigButton({
   label,
@@ -104,7 +104,7 @@ export function PopText({ text, color }: { text: string; color: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   big: {
     paddingVertical: 16,
     paddingHorizontal: 24,

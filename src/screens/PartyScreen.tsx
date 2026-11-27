@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, QUESTION_TIME_MS, useCountdown } from '../game';
-import { colors } from '../theme';
+import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, BigButton, TimerBar } from '../components/ui';
 
 type Props = { players: string[]; categoryId: string; onExit: () => void };
@@ -73,7 +73,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
               <View key={pos} style={styles.podiumCol}>
                 <Text style={styles.medal}>{MEDALS[pos]}</Text>
                 <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
-                <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.medals[pos] }]}>
+                <View style={[styles.podiumBar, { height: sz([150, 110, 80][pos]), backgroundColor: colors.medals[pos] }]}>
                   <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
                 </View>
               </View>
@@ -119,7 +119,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
         {phase === 'question' ? <Text style={styles.turnName}>{players[turn]}</Text> : null}
         {isLast ? <Text style={styles.double}>x2</Text> : null}
       </View>
-      {phase === 'question' ? <TimerBar progress={progress} /> : <View style={{ height: 34 }} />}
+      {phase === 'question' ? <TimerBar progress={progress} /> : <View style={{ height: sz(34) }} />}
 
       <View style={styles.questionBox}>
         <Text style={styles.question}>{q.q}</Text>
@@ -156,7 +156,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { flex: 1, padding: 16 },
   centered: { justifyContent: 'center', alignItems: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

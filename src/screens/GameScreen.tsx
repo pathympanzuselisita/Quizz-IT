@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, makeBot, QUESTION_TIME_MS, REVEAL_MS, useCountdown } from '../game';
-import { colors } from '../theme';
+import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, PopText, TimerBar } from '../components/ui';
 
 type Props = {
@@ -164,7 +164,7 @@ export default function GameScreen({ categoryId, playerName, withBot, count, bot
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { flex: 1, padding: 16 },
   header: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 90 },
   player: { flex: 1 },

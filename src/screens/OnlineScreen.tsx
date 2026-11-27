@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { getCategory } from '../data/questions';
 import { QUESTION_TIME_MS, useCountdown } from '../game';
-import { colors } from '../theme';
+import { colors, scaledStyles, sz } from '../theme';
 import { AnswerButton, AnswerState, BigButton, PopText, TimerBar } from '../components/ui';
 import { CategoryScreen } from './MenuScreens';
 import { isConfigured } from '../online/firebaseConfig';
@@ -336,7 +336,7 @@ function Podium({ room, uid, onExit, onGameEnd }: { room: Room; uid: string; onE
             <View key={pos} style={styles.podiumCol}>
               <Text style={styles.medal}>{MEDALS[pos]}</Text>
               <Text style={styles.podiumName} numberOfLines={1}>{ranking[pos].name}</Text>
-              <View style={[styles.podiumBar, { height: [150, 110, 80][pos], backgroundColor: colors.medals[pos] }]}>
+              <View style={[styles.podiumBar, { height: sz([150, 110, 80][pos]), backgroundColor: colors.medals[pos] }]}>
                 <Text style={styles.podiumScore}>{ranking[pos].score}</Text>
               </View>
             </View>
@@ -354,7 +354,7 @@ function Podium({ room, uid, onExit, onGameEnd }: { room: Room; uid: string; onE
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { flex: 1, padding: 16, paddingBottom: 24 },
   centered: { justifyContent: 'center' },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },

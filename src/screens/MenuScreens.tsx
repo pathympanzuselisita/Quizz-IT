@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { categories, getCategory, MIX_ID } from '../data/questions';
 import { levelFromXp } from '../storage';
 import { rankFromRp } from '../ranked';
-import { colors } from '../theme';
+import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
 
@@ -168,7 +168,7 @@ export function PartySetupScreen({ onStart, onBack }: { onStart: (players: strin
   );
 }
 
-const styles = StyleSheet.create({
+const styles = scaledStyles({
   container: { padding: 16, paddingBottom: 40 },
   logo: { color: colors.text, fontSize: 52, fontWeight: '900', textAlign: 'center', marginTop: 30 },
   tagline: { color: colors.textDim, textAlign: 'center', marginBottom: 28, fontSize: 15 },
