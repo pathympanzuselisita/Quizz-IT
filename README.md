@@ -19,8 +19,8 @@ Jeu de quiz mobile (Android / iOS) fait avec Expo + React Native.
 - **Mode soirée (2-8 joueurs)** : chacun répond à tour de rôle sur le même téléphone, classement après chaque question et podium final.
 - **Profil** : pseudo, niveau, XP, victoires/défaites (sauvegardés sur le téléphone).
 
-9 thèmes (Mix + 8 thèmes de 25 questions, 200 au total).
-Les questions sont dans `src/data/questions.ts` et `src/data/questionsExtra.ts` (format : question, bonne réponse, 3 mauvaises).
+9 thèmes (Mix + 8 thèmes de 50 questions, 400 au total).
+Les questions sont dans `src/data/questions.ts`, `src/data/questionsExtra.ts` et `src/data/questionsExtra2.ts` (format : question, bonne réponse, 3 mauvaises).
 
 ## Tester sur ton téléphone
 1. `npm install`
