@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { play } from '../audio/sound';
 import { ActivityIndicator, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { getCategory } from '../data/questions';
@@ -346,6 +347,13 @@ export function OnlineQuestion({ room, uid, isHost, onExit }: { room: Room; uid:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHost, room.status, room.current]);
 
+  // Son de la correction (une fois par question)
+  const myChoiceForSound = myAnswer?.choice ?? localChoice;
+  useEffect(() => {
+    if (room.status === 'reveal') play(myChoiceForSound === q?.correct ? 'correct' : myChoiceForSound == null ? 'timeout' : 'wrong');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.status, room.current]);
+
   if (!q) return null;
   const chosen = myAnswer?.choice ?? localChoice;
   const reveal = room.status === 'reveal';
@@ -415,6 +423,7 @@ function Podium({ room, uid, onExit, onGameEnd }: { room: Room; uid: string; onE
   const ranking = rankPlayers(room);
   const myRank = ranking.findIndex((p) => p.uid === uid) + 1;
   const reported = useRef(false);
+  useEffect(() => play('victory'), []);
   useEffect(() => {
     if (reported.current || !myRank) return;
     reported.current = true;

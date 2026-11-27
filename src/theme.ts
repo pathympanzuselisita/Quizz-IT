@@ -1,36 +1,37 @@
 import { Dimensions, StyleSheet } from 'react-native';
 
 export const colors = {
-  bg: '#0B1530',
-  bgSoft: '#13224A',
-  card: '#1A2C5B',
-  cardHi: '#24407E',
-  border: 'rgba(255,255,255,0.09)',
-  primary: '#FFC93C',
+  bg: '#070C1A',
+  bgSoft: '#0F1730',
+  card: '#131D3A',
+  cardHi: '#1A2749',
+  border: 'rgba(255,255,255,0.07)',
+  primary: '#F5B82E',
   text: '#FFFFFF',
-  textDim: '#9FB0D9',
-  good: '#22C55E',
-  bad: '#F43F5E',
-  // Couleurs d'accent propres à Quizz It (joueurs, boutons)
-  accents: ['#2EC4B6', '#FF5D8F', '#4CC9F0', '#FF9F1C'],
+  textDim: '#8A97BD',
+  good: '#22A355',
+  bad: '#D0314F',
+  // Couleurs d'accent (désaturées pour une ambiance sombre et sobre)
+  accents: ['#2BA89C', '#D9507F', '#3F9FD1', '#E08A2E'],
   // Podium : or, argent, bronze
-  medals: ['#FFC93C', '#C0C7D0', '#CD7F32'],
+  medals: ['#F5B82E', '#B8C0CC', '#C27A3A'],
 };
 
 /**
  * Variantes de couleur des boutons et cartes « 3D » :
  * un dégradé (haut → bas) et une teinte plus sombre pour le bord épais qui donne le relief.
+ * Ambiance sombre : seul l'or (action principale) reste vif.
  */
 export type Variant = 'gold' | 'teal' | 'pink' | 'sky' | 'orange' | 'navy' | 'green' | 'red';
 export const variants: Record<Variant, { grad: [string, string]; edge: string; text: string }> = {
-  gold: { grad: ['#FFDC63', '#FFB21E'], edge: '#C98300', text: '#1B1300' },
-  teal: { grad: ['#4BE6D4', '#15A797'], edge: '#0B7468', text: '#04211E' },
-  pink: { grad: ['#FF86AE', '#F2417C'], edge: '#B31D53', text: '#2A0414' },
-  sky: { grad: ['#7ADDFF', '#2FA6E8'], edge: '#1670A8', text: '#04192A' },
-  orange: { grad: ['#FFBA5C', '#FF8A00'], edge: '#BF6100', text: '#2A1500' },
-  navy: { grad: ['#2A4687', '#1B2E61'], edge: '#0E1A3D', text: '#FFFFFF' },
-  green: { grad: ['#4ADE80', '#16A34A'], edge: '#0E6B31', text: '#FFFFFF' },
-  red: { grad: ['#FB7185', '#E11D48'], edge: '#9F1239', text: '#FFFFFF' },
+  gold: { grad: ['#F7C548', '#D99613'], edge: '#8F6100', text: '#1B1300' },
+  teal: { grad: ['#1F8C82', '#156B63'], edge: '#0A403B', text: '#FFFFFF' },
+  pink: { grad: ['#B23A63', '#8A284B'], edge: '#52132C', text: '#FFFFFF' },
+  sky: { grad: ['#2A73A3', '#1D567D'], edge: '#0E314B', text: '#FFFFFF' },
+  orange: { grad: ['#B8621A', '#8F4A10'], edge: '#522905', text: '#FFFFFF' },
+  navy: { grad: ['#1D2A4D', '#141D38'], edge: '#080D1F', text: '#FFFFFF' },
+  green: { grad: ['#22A355', '#167A3E'], edge: '#0A4522', text: '#FFFFFF' },
+  red: { grad: ['#C42A48', '#951C35'], edge: '#580D1D', text: '#FFFFFF' },
 };
 
 /** Retrouve la variante correspondant à une ancienne couleur « pleine ». */

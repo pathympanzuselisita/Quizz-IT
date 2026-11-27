@@ -1,4 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { play } from '../audio/sound';
 import { Animated, Easing, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,7 +65,10 @@ export function BigButton({
   const [down, setDown] = useState(false);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        play('tap');
+        onPress();
+      }}
       disabled={disabled}
       onPressIn={() => setDown(true)}
       onPressOut={() => setDown(false)}
@@ -142,8 +146,9 @@ export function Pill({ icon, label, color = colors.textDim }: { icon?: IconName;
 
 /** Carte de la question : dégradé, liseré doré lumineux, étiquette (catégorie, x2…) au-dessus. */
 export function QuestionCard({ text, tag, tagIcon, highlight }: { text: string; tag?: string; tagIcon?: IconName; highlight?: string }) {
+  useEffect(() => play('whoosh'), [text]);
   return (
-    <LinearGradient colors={[colors.cardHi, '#16275A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.question}>
+    <LinearGradient colors={[colors.cardHi, '#0F1730']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.question}>
       <View style={styles.questionShine} pointerEvents="none" />
       {tag ? (
         <View style={styles.qTagRow}>
@@ -215,7 +220,10 @@ export function AnswerButton({
       }}
     >
       <Pressable
-        onPress={onPress}
+        onPress={() => {
+          play('tap');
+          onPress();
+        }}
         disabled={state !== 'idle'}
         onPressIn={() => setDown(true)}
         onPressOut={() => setDown(false)}
@@ -260,12 +268,14 @@ export function TimerBar({ progress }: { progress: number }) {
   const val = useRef(new Animated.Value(progress)).current;
   const last = useRef(progress);
   useEffect(() => {
+    // Tic-tac sur les 3 dernières secondes (10 s par question)
+    for (const th of [0.3, 0.2, 0.1]) if (last.current > th && progress <= th && progress > 0) play('tick');
     if (progress > last.current) val.setValue(progress); // nouvelle question : on repart plein
     else Animated.timing(val, { toValue: Math.max(0, progress), duration: 110, easing: Easing.linear, useNativeDriver: false }).start();
     last.current = progress;
   }, [progress, val]);
   const width = val.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' });
-  const grad: [string, string] = progress > 0.5 ? ['#86EFAC', '#22C55E'] : progress > 0.25 ? ['#FFE08A', '#FFB21E'] : ['#FDA4AF', '#F43F5E'];
+  const grad: [string, string] = progress > 0.5 ? ['#3FBF74', '#1F8F4E'] : progress > 0.25 ? ['#F7C548', '#D99613'] : ['#E0506B', '#B3233F'];
   return (
     <View style={styles.timerTrack}>
       <Animated.View style={[styles.timerFill, { width }]}>
@@ -335,7 +345,7 @@ const styles = scaledStyles({
   timerTrack: { height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 7, overflow: 'hidden', marginVertical: 12, borderWidth: 1, borderColor: colors.border },
   timerFill: { height: '100%', borderRadius: 7, overflow: 'hidden' },
   pop: { fontSize: 20, fontWeight: '900' },
-  question: { borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18, minHeight: 150, justifyContent: 'center', marginBottom: 12, borderWidth: 1.5, borderColor: 'rgba(255,201,60,0.35)', overflow: 'hidden', shadowColor: '#FFC93C', shadowOpacity: 0.25, shadowRadius: 16, elevation: 6 },
+  question: { borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18, minHeight: 150, justifyContent: 'center', marginBottom: 12, borderWidth: 1.5, borderColor: 'rgba(245,184,46,0.28)', overflow: 'hidden', shadowColor: '#F5B82E', shadowOpacity: 0.15, shadowRadius: 16, elevation: 6 },
   questionShine: { position: 'absolute', top: -60, left: -40, width: 220, height: 160, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.05)' },
   qTagRow: { alignItems: 'center', marginBottom: 10 },
   questionText: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'center', lineHeight: 29 },

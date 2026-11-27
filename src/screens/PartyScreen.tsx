@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { play } from '../audio/sound';
 import { ScrollView, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { drawQuestions, getCategory } from '../data/questions';
@@ -39,6 +40,7 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
         setGains(g);
         setScores((s) => s.map((v, i) => v + g[i]));
         setPhase('reveal');
+        play('correct');
       } else {
         setTurn(next.length);
         setPhase('handoff');
@@ -63,6 +65,10 @@ export default function PartyScreen({ players, categoryId, onExit }: Props) {
   const ranking = players
     .map((name, i) => ({ name, score: scores[i], gain: gains[i] ?? 0, i }))
     .sort((a, b) => b.score - a.score);
+
+  useEffect(() => {
+    if (phase === 'podium') play('victory');
+  }, [phase]);
 
   if (phase === 'podium') {
     return (

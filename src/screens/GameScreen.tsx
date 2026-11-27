@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { play } from '../audio/sound';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, makeBot, QUESTION_TIME_MS, REVEAL_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
@@ -74,6 +75,7 @@ export default function GameScreen({ categoryId, playerName, playerUid, withBot,
     const next = { me: scores.me + gMe, bot: scores.bot + gBot, correct: scores.correct + (meOk ? 1 : 0) };
     setScores(next);
     Haptics.notificationAsync(meOk ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+    play(meOk ? 'correct' : myAnswer === null ? 'timeout' : 'wrong');
 
     const id = setTimeout(() => {
       if (isLast) {

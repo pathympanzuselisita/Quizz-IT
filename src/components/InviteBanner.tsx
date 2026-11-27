@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { play } from '../audio/sound';
 import { Pressable, Text, View } from 'react-native';
 import { colors, scaledStyles } from '../theme';
 import { Avatar } from './Avatar';
@@ -10,6 +11,9 @@ import { dismissInvite, Invite } from '../online/social';
 export function InviteBanner({ onJoin }: { onJoin: (invite: Invite) => void }) {
   const { invites } = useSocial();
   const inv = invites[0];
+  useEffect(() => {
+    if (inv) play('message');
+  }, [inv?.from, inv?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!inv) return null;
   return (
     <FadeIn key={inv.from + inv.at} from="bottom" distance={40} style={styles.wrap}>

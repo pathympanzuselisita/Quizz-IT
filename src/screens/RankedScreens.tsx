@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { play } from '../audio/sound';
 import { ActivityIndicator, Animated, ScrollView, Text, View } from 'react-native';
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
@@ -342,6 +343,7 @@ export function RankedMatchScreen({
 function Versus({ me, meRp, opp, oppRp }: { me: string; meRp: number; opp: string; oppRp: number }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    play('versus');
     Animated.spring(anim, { toValue: 1, useNativeDriver: NATIVE, friction: 6 }).start();
   }, [anim]);
   const slide = (from: number) => ({ transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] });
@@ -398,6 +400,7 @@ export function RankedResultScreen({
   const demoted = ra.tierIndex < rb.tierIndex;
   const divChange = !promoted && !demoted && ra.label !== rb.label;
   const pop = useRef(new Animated.Value(0)).current;
+  useEffect(() => play(promoted ? 'promotion' : outcome === 'win' ? 'victory' : outcome === 'loss' ? 'defeat' : 'correct'), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     Animated.spring(pop, { toValue: 1, delay: 250, useNativeDriver: NATIVE, friction: 4 }).start();
   }, [pop]);

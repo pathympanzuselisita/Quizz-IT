@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { play, setAudioSettings, useAudioSettings } from '../audio/sound';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,6 +57,7 @@ export function HomeScreen({
           <Image source={require('../../assets/icon.png')} style={styles.brandIcon} />
           <Text style={styles.brand}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
           <View style={{ flex: 1 }} />
+          <SoundToggle />
           <Pressable onPress={onProfile} style={styles.profileChip} accessibilityLabel="Mon profil">
             <Avatar uid={myUid} name={profile.name} size={34} />
             <View style={{ marginLeft: sz(8), maxWidth: sz(110) }}>
@@ -66,7 +68,7 @@ export function HomeScreen({
         </View>
         <View style={styles.xpRow}>
           <View style={styles.xpTrack}>
-            <LinearGradient colors={['#FFE08A', '#FFB21E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.xpFill, { width: `${Math.max(4, lvl.progress * 100)}%` }]} />
+            <LinearGradient colors={['#F7C548', '#D99613']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.xpFill, { width: `${Math.max(4, lvl.progress * 100)}%` }]} />
           </View>
           <Text style={styles.xpText}>{lvl.current}/{lvl.need} XP</Text>
         </View>
@@ -75,10 +77,10 @@ export function HomeScreen({
       {/* Carte principale : mode classé */}
       <FadeIn delay={stagger(1)}>
         <Pressable onPress={onRanked} accessibilityLabel="Mode classé">
-          <LinearGradient colors={[rank.tier.color + 'EE', '#1B2E61']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-            <Ionicons name="trophy" size={sz(150)} color="rgba(255,255,255,0.07)" style={styles.heroDeco} />
+          <LinearGradient colors={[rank.tier.color + '40', '#131D3A', '#0D1430']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, { borderColor: rank.tier.color + '66' }]}>
+            <Ionicons name="trophy" size={sz(150)} color={rank.tier.color + '14'} style={styles.heroDeco} />
             <View style={{ flex: 1 }}>
-              <Pill icon="ribbon" label="MODE CLASSÉ" color="#fff" />
+              <Pill icon="ribbon" label="MODE CLASSÉ" color={rank.tier.color} />
               <Text style={styles.heroRank}>{rank.label}</Text>
               <Text style={styles.heroPc}>{profile.rp} PC{rank.toNext !== null ? ` · encore ${rank.toNext} pour monter` : ''}</Text>
               <View style={styles.heroTrack}>
@@ -121,21 +123,42 @@ export function HomeScreen({
   );
 }
 
+/** Bouton rapide : coupe ou remet les sons et la musique. */
+function SoundToggle() {
+  const a = useAudioSettings();
+  const on = a.sound || a.music;
+  return (
+    <Pressable
+      onPress={() => setAudioSettings({ sound: !on, music: !on })}
+      style={styles.soundBtn}
+      accessibilityLabel={on ? 'Couper le son' : 'Activer le son'}
+    >
+      <Ionicons name={on ? 'volume-high' : 'volume-mute'} size={sz(20)} color={on ? colors.text : colors.textDim} />
+    </Pressable>
+  );
+}
+
+function PlayOnMount({ sound }: { sound: 'victory' | 'defeat' | 'correct' }) {
+  useEffect(() => play(sound), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 /** Tuile de mode : dégradé, icône dans une pastille, grande icône décorative en fond. */
 function ModeTile({ title, sub, icon, variant, onPress }: { title: string; sub: string; icon: IconName; variant: Variant; onPress: () => void }) {
   const v = variants[variant];
+  const accent = v.grad[0];
   const [down, setDown] = useState(false);
   return (
-    <Pressable onPress={onPress} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={title}>
-      <View style={[styles.tileEdge, { backgroundColor: v.edge }]}>
-        <LinearGradient colors={v.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { transform: [{ translateY: down ? 0 : -sz(5) }] }]}>
-          <Ionicons name={icon} size={sz(88)} color="rgba(255,255,255,0.18)" style={styles.tileDeco} />
-          <View style={[styles.tileIcon, { backgroundColor: 'rgba(255,255,255,0.28)' }]}>
+    <Pressable onPress={() => { play('tap'); onPress(); }} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={title}>
+      <View style={[styles.tileEdge, { backgroundColor: '#060A17' }]}>
+        <LinearGradient colors={['#18233F', '#10182F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { borderColor: accent + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}>
+          <Ionicons name={icon} size={sz(88)} color={accent + '1F'} style={styles.tileDeco} />
+          <LinearGradient colors={v.grad} style={styles.tileIcon}>
             <Ionicons name={icon} size={sz(22)} color={v.text} />
-          </View>
+          </LinearGradient>
           <View>
-            <Text style={[styles.tileTitle, { color: v.text }]}>{title}</Text>
-            <Text style={[styles.tileSub, { color: v.text }]}>{sub}</Text>
+            <Text style={styles.tileTitle}>{title}</Text>
+            <Text style={styles.tileSub}>{sub}</Text>
           </View>
         </LinearGradient>
       </View>
@@ -161,18 +184,18 @@ const CATEGORY_ICONS: Record<string, IconName> = {
 function CategoryTile({ name, icon, color, best, onPress }: { name: string; icon: IconName; color: string; best?: number; onPress: () => void }) {
   const [down, setDown] = useState(false);
   return (
-    <Pressable onPress={onPress} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={name}>
-      <View style={[styles.tileEdge, { backgroundColor: shade(color, -0.45) }]}>
+    <Pressable onPress={() => { play('tap'); onPress(); }} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={name}>
+      <View style={[styles.tileEdge, { backgroundColor: '#060A17' }]}>
         <LinearGradient
-          colors={[shade(color, 0.18), shade(color, -0.12)]}
+          colors={['#18233F', '#10182F']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.catTile, { transform: [{ translateY: down ? 0 : -sz(5) }] }]}
+          style={[styles.catTile, { borderColor: color + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}
         >
-          <Ionicons name={icon} size={sz(96)} color="rgba(255,255,255,0.16)" style={styles.tileDeco} />
-          <View style={styles.catIcon}>
+          <Ionicons name={icon} size={sz(96)} color={color + '22'} style={styles.tileDeco} />
+          <LinearGradient colors={[shade(color, 0.05), shade(color, -0.3)]} style={styles.catIcon}>
             <Ionicons name={icon} size={sz(24)} color="#fff" />
-          </View>
+          </LinearGradient>
           <View>
             <Text style={styles.catName}>{name}</Text>
             {best ? <Text style={styles.catBest}>Record : {best} pts</Text> : <Text style={styles.catBest}>50 questions</Text>}
@@ -182,7 +205,6 @@ function CategoryTile({ name, icon, color, best, onPress }: { name: string; icon
     </Pressable>
   );
 }
-
 
 export function CategoryScreen({
   title,
@@ -225,6 +247,7 @@ export function ResultScreen({
   lines,
   xpGained,
   celebrate,
+  sound,
   onBonusXp,
   onReplay,
   onHome,
@@ -234,12 +257,15 @@ export function ResultScreen({
   lines: string[];
   xpGained: number;
   celebrate?: boolean;
+  /** Son joué à l'arrivée sur l'écran de résultat */
+  sound?: 'victory' | 'defeat' | 'correct';
   onBonusXp?: (xp: number) => void;
   onReplay: () => void;
   onHome: () => void;
 }) {
   return (
     <View style={[styles.container, { flex: 1, justifyContent: 'center' }]}>
+      <PlayOnMount sound={sound ?? (celebrate ? 'victory' : 'correct')} />
       {celebrate ? <Confetti /> : null}
       <FadeIn from="scale">
         <Text style={styles.resultTitle}>{title}</Text>
@@ -305,6 +331,7 @@ export function PartySetupScreen({ onStart, onBack }: { onStart: (players: strin
 
 const styles = scaledStyles({
   topBar: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+  soundBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: colors.border, marginRight: 8 },
   brandIcon: { width: 36, height: 36, borderRadius: 10, marginRight: 8 },
   brand: { color: colors.text, fontSize: 26, fontWeight: '900' },
   profileChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 24, paddingVertical: 4, paddingLeft: 4, paddingRight: 12, borderWidth: 1, borderColor: colors.border },
@@ -319,16 +346,16 @@ const styles = scaledStyles({
   heroRank: { color: '#fff', fontSize: 32, fontWeight: '900', marginTop: 8 },
   heroPc: { color: 'rgba(255,255,255,0.85)', fontSize: 13, fontWeight: '700', marginTop: 2 },
   heroTrack: { height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.25)', marginTop: 12, overflow: 'hidden', marginRight: 12 },
-  heroFill: { height: '100%', borderRadius: 4, backgroundColor: '#fff' },
-  heroBadge: { width: 86, height: 86, borderRadius: 43, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)' },
+  heroFill: { height: '100%', borderRadius: 4, backgroundColor: colors.primary },
+  heroBadge: { width: 86, height: 86, borderRadius: 43, backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.12)' },
   section: { color: colors.textDim, fontSize: 13, fontWeight: '900', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 22, marginBottom: 10 },
   modeCell: { width: '48%', marginBottom: 14 },
   tileEdge: { borderRadius: 22 },
-  tile: { borderRadius: 22, padding: 14, height: 132, justifyContent: 'space-between', overflow: 'hidden' },
+  tile: { borderRadius: 22, padding: 14, height: 132, justifyContent: 'space-between', overflow: 'hidden', borderWidth: 1 },
   tileDeco: { position: 'absolute', right: -14, bottom: -14 },
   tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { fontSize: 22, fontWeight: '900' },
-  tileSub: { fontSize: 13, fontWeight: '700', opacity: 0.8 },
+  tileTitle: { color: colors.text, fontSize: 22, fontWeight: '900' },
+  tileSub: { color: colors.textDim, fontSize: 13, fontWeight: '700' },
   container: { padding: 16, paddingBottom: 40 },
   dim: { color: colors.textDim, fontSize: 14 },
   back: { color: colors.textDim, fontSize: 16, paddingVertical: 8 },
@@ -342,10 +369,10 @@ const styles = scaledStyles({
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   catCell: { width: '48%', marginBottom: 14 },
-  catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 22, padding: 14, justifyContent: 'space-between', overflow: 'hidden' },
+  catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 22, padding: 14, justifyContent: 'space-between', overflow: 'hidden', borderWidth: 1 },
   catIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
   catName: { color: '#fff', fontSize: 20, fontWeight: '900' },
-  catBest: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700' },
+  catBest: { color: colors.textDim, fontSize: 12, fontWeight: '700' },
   resultTitle: { color: colors.text, fontSize: 40, fontWeight: '900', textAlign: 'center' },
   resultSub: { color: colors.textDim, fontSize: 18, textAlign: 'center', marginBottom: 20 },
   resultCard: { marginBottom: 20, alignItems: 'center' },

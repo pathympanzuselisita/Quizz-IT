@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
@@ -27,6 +27,7 @@ import { AvatarEditor, BioEditor } from '../components/ProfileEditors';
 import { Avatar } from '../components/Avatar';
 import { PlayerSheet } from '../components/PlayerSheet';
 import { useSocial } from '../online/SocialContext';
+import { setAudioSettings, useAudioSettings } from '../audio/sound';
 import { getPublicProfile, unblockUser } from '../online/social';
 
 /* ---------------- Bienvenue : choix du pseudo ---------------- */
@@ -228,6 +229,8 @@ export function ProfileScreen({
         <Stat label="Classé V/D" value={`${profile.rankedWins}/${profile.rankedLosses}`} />
       </View>
 
+      <AudioSettingsCard />
+
       <RemoveAdsCard />
 
       {ready ? <BlockedList /> : null}
@@ -292,6 +295,24 @@ export function ProfileScreen({
         <Text style={styles.dim}>Hors ligne : le compte et le classement mondial seront disponibles une fois connecté.</Text>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** Réglages audio : sons et musique. */
+function AudioSettingsCard() {
+  const a = useAudioSettings();
+  return (
+    <View style={styles.card}>
+      <Text style={styles.h2}>Son</Text>
+      <View style={styles.switchRow}>
+        <Text style={styles.switchLabel}>Effets sonores</Text>
+        <Switch value={a.sound} onValueChange={(v) => setAudioSettings({ sound: v })} trackColor={{ true: colors.primary, false: colors.bgSoft }} thumbColor="#fff" accessibilityLabel="Effets sonores" />
+      </View>
+      <View style={styles.switchRow}>
+        <Text style={styles.switchLabel}>Musique</Text>
+        <Switch value={a.music} onValueChange={(v) => setAudioSettings({ music: v })} trackColor={{ true: colors.primary, false: colors.bgSoft }} thumbColor="#fff" accessibilityLabel="Musique" />
+      </View>
+    </View>
   );
 }
 
@@ -465,6 +486,8 @@ const styles = scaledStyles({
   rowName: { color: colors.text, fontSize: 16, fontWeight: '800' },
   rowRank: { fontSize: 12, fontWeight: '700', marginTop: 2 },
   rowRp: { color: colors.text, fontSize: 18, fontWeight: '900' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 6 },
+  switchLabel: { color: colors.text, fontSize: 16, fontWeight: '700' },
   blockedRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
   blockedName: { color: colors.text, fontWeight: '700', flex: 1, marginLeft: 10 },
   meBar: { borderTopWidth: 1, borderTopColor: colors.card, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.bg },

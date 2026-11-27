@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { play } from '../audio/sound';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, ScrollViewInstance, Text, TextInput, View } from 'react-native';
 import { colors, scaledStyles, sz } from '../theme';
 import { ChatMessage, sendChat, subscribeChat } from '../online/social';
@@ -30,7 +31,11 @@ export function ChatPanel({ code, mode = 'inline' }: { code: string; mode?: 'inl
   useEffect(
     () =>
       subscribeChat(code, (list) => {
-        setMsgs(list);
+        setMsgs((prev) => {
+          const last = list[list.length - 1];
+          if (!firstLoad.current && list.length > prev.length && last && last.uid !== social.myUid && !social.blocked.has(last.uid)) play('message');
+          return list;
+        });
         if (firstLoad.current) {
           firstLoad.current = false;
           setSeen(list.filter((m) => !social.blocked.has(m.uid)).length);

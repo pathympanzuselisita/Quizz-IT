@@ -102,3 +102,10 @@ Le jeu se joue en portrait. Toutes les tailles (textes, marges, boutons) sont d�
 - **Chat écrit** dans les parties en ligne (salle d'attente, questions via le bouton 💬, podium), avec messages rapides. Pas de chat en mode classé.
 - **Modération** (exigée par Apple et Google) : filtre de mots et de liens (`src/online/moderation.ts`) sur le pseudo, la bio et le chat ; fiche joueur avec **Bloquer** et **Signaler**. Les signalements arrivent dans `reports` (console Firebase) : il faut les consulter et agir (supprimer un contenu ou un compte).
 - Règles de sécurité testées : `npm run test:regles` (34 cas, avec l'émulateur Firebase).
+
+## Sons et musique
+- 11 effets sonores (toucher, bonne/mauvaise réponse, tic-tac des 3 dernières secondes, temps écoulé, arrivée de la question, face-à-face, victoire, défaite, promotion, message) et 2 musiques en boucle (menus : calme, partie : rythmée).
+- **Tous composés par programme** (`tools/generate_sounds.py`, numpy + ffmpeg) : 100 % originaux, libres de droits. Pour les modifier : éditer le script puis `python3 tools/generate_sounds.py`.
+- Les musiques sont en WAV (boucle sans coupure), les effets en MP3 (2,5 Mo au total).
+- Gestion : `src/audio/sound.ts` (expo-audio). Respecte le bouton silencieux de l'iPhone, laisse la musique du joueur continuer, se coupe en arrière-plan. Réglages « Effets sonores » / « Musique » dans le profil, et bouton 🔊 sur l'accueil.
+- Écoute rapide de tous les sons : `store/ecoute-sons-quizz-it.mp3`.

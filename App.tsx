@@ -20,6 +20,7 @@ import { initAds, onGameFinished } from './src/ads/ads';
 import { initPurchases } from './src/purchases/purchases';
 import { ScreenTransition } from './src/components/anim';
 import { Background } from './src/components/Background';
+import { initAudio, setMusic } from './src/audio/sound';
 import { useFonts } from 'expo-font';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
@@ -52,6 +53,15 @@ export default function App() {
   useEffect(() => {
     if (appReady) SplashScreen.hideAsync().catch(() => {});
   }, [appReady]);
+
+  // Sons et musique : chargés une fois l'app prête
+  useEffect(() => {
+    if (appReady) initAudio().catch(() => {});
+  }, [appReady]);
+  // Musique d'ambiance : calme dans les menus, plus rythmée en partie
+  useEffect(() => {
+    setMusic(['duel', 'solo', 'rankedMatch', 'party', 'online'].includes(screen.name) ? 'game' : 'menu');
+  }, [screen.name]);
 
   // Achats puis publicités : on vérifie d'abord si le joueur a supprimé les pubs,
   // sinon consentement et chargement des pubs, une fois l'app affichée
@@ -209,6 +219,7 @@ export default function App() {
       content = (
         <ResultScreen
           title={draw ? 'Égalité !' : win ? 'Victoire ! 🎉' : 'Défaite 😢'}
+          sound={draw ? 'correct' : win ? 'victory' : 'defeat'}
           subtitle={`${getCategory(screen.categoryId).emoji} ${getCategory(screen.categoryId).name}`}
           lines={[`${profile.name} : ${screen.me} pts`, `${screen.botName} : ${screen.bot} pts`, `${screen.correct}/${screen.total} bonnes réponses`]}
           xpGained={screen.me + (win ? 50 : 10)}

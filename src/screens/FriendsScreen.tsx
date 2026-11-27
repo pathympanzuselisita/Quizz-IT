@@ -61,7 +61,7 @@ export function FriendsScreen({ onBack, onCreatePrivate }: { onBack: () => void;
           maxLength={16}
           onSubmitEditing={add}
         />
-        <Pressable style={[styles.addBtn, (busy || name.length < 3) && { opacity: 0.4 }]} disabled={busy || name.length < 3} onPress={add}>
+        <Pressable style={[styles.addBtn, (busy || name.length < 3) && { backgroundColor: colors.card }]} disabled={busy || name.length < 3} onPress={add}>
           <Text style={styles.addBtnText}>Ajouter</Text>
         </Pressable>
       </View>
