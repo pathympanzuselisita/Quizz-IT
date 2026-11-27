@@ -16,6 +16,8 @@ export function privacyOptionsRequired() {
   return false;
 }
 export async function openPrivacyOptions(): Promise<void> {}
+// Mode démo (captures d'écran web uniquement) : affiche le bouton de vidéo bonus.
+const DEMO = process.env.EXPO_PUBLIC_DEMO_STORE === '1';
 export function useAdsState() {
-  return { canRequestAds: false, rewardedReady: false, privacyRequired: false };
+  return { canRequestAds: false, rewardedReady: DEMO, privacyRequired: false };
 }

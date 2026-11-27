@@ -4,7 +4,9 @@
  */
 import type { BuyResult, PurchasesState } from './purchasesCore';
 
-const state: PurchasesState = { available: false, price: null, adsRemoved: false, pending: false };
+// Mode démo (captures d'écran web uniquement) : EXPO_PUBLIC_DEMO_STORE=1 affiche la carte d'achat avec un prix fictif.
+const DEMO = process.env.EXPO_PUBLIC_DEMO_STORE === '1';
+const state: PurchasesState = { available: DEMO, price: DEMO ? '2,99 €' : null, adsRemoved: false, pending: false };
 
 export async function initPurchases(): Promise<void> {}
 export async function buyRemoveAds(): Promise<BuyResult> {
