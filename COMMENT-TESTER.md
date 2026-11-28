@@ -33,12 +33,16 @@ npx eas-cli@latest build --profile preview --platform ios
 Ouvre le lien de fin de compilation sur l'iPhone pour installer l'app.
 Alternative pour faire tester d'autres personnes : `--profile production` puis `npx eas-cli@latest submit --platform ios` → **TestFlight**.
 
-## Option 3 — Aperçu rapide dans le navigateur (sur ton ordinateur)
+## Option 3 — Dans le navigateur (ordinateur ou iPhone, gratuit)
 ```
 npx expo start --web
 ```
-Pratique pour voir l'interface et jouer en solo / duel / soirée, mais **sans** pubs, achats ni photo native
-(ces fonctions n'existent que sur téléphone).
+- Sur l'ordinateur : la page s'ouvre toute seule (http://localhost:8081).
+- Sur un iPhone ou un téléphone Android : connecte-le **au même Wi-Fi** que l'ordinateur, puis ouvre dans Safari
+  `http://<adresse-IP-du-PC>:8081` (sous Windows, l'adresse s'obtient avec la commande `ipconfig`, ligne « Adresse IPv4 »).
+  Si Windows demande d'autoriser Node.js dans le pare-feu, accepte pour les réseaux privés.
+- Tout le jeu marche, y compris en ligne, amis, chat et classement, **sauf** les pubs, l'achat « sans pubs » et les vibrations
+  (ces fonctions n'existent que dans l'app installée).
 
 ## Ce qui marche selon la configuration
 
