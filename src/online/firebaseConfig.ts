@@ -1,14 +1,16 @@
 /**
- * ⚙️ À REMPLIR : colle ici la configuration de TON projet Firebase.
+ * Configuration du projet Firebase « Quizz It » (quizz-it-bf29f).
  * Console Firebase → Paramètres du projet → Vos applications → Application Web (</>) → "Configuration".
  * (Ces valeurs ne sont pas secrètes : la sécurité vient des règles de la base, voir database.rules.json.)
  */
 export const firebaseConfig = {
-  apiKey: 'REMPLACE_MOI',
-  authDomain: 'REMPLACE_MOI.firebaseapp.com',
-  databaseURL: 'https://REMPLACE_MOI-default-rtdb.europe-west1.firebasedatabase.app',
-  projectId: 'REMPLACE_MOI',
-  appId: 'REMPLACE_MOI',
+  apiKey: 'AIzaSyB_1WCPJueCu5QdbUDiahbyHDFj96NRLEE',
+  authDomain: 'quizz-it-bf29f.firebaseapp.com',
+  databaseURL: 'https://quizz-it-bf29f-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'quizz-it-bf29f',
+  storageBucket: 'quizz-it-bf29f.firebasestorage.app',
+  messagingSenderId: '410139134699',
+  appId: '1:410139134699:web:de305b3f62a874b20b4cae',
 };
 
 /**
