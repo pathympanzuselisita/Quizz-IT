@@ -42,3 +42,6 @@ yarn-error.*
 firebase-debug.log
 database-debug.log
 .firebase/
+
+# Archive du projet (régénérée à la demande)
+store/quizz-it-projet.zip
