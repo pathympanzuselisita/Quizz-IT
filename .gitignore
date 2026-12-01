@@ -45,3 +45,4 @@ database-debug.log
 
 # Archive du projet (régénérée à la demande)
 store/quizz-it-projet.zip
+__pycache__/

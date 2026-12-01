@@ -239,79 +239,127 @@ def sfx_versus():
     save('versus', reverb(boom + 0.6 * hit, 0.3))
 
 
-# ---------- musiques en boucle ----------
+# ---------- musiques « fun » : tonalité majeure, rebond, petite mélodie qui reste en tête ----------
 
-def render_loop(bpm, bars, chords, arp_pattern, bass_rhythm, drums, pad_gain=0.22, arp_gain=0.16, bass_gain=0.32, cutoff=2200):
+def marimba(n, dur, gain=1.0):
+    """Lame de bois : son rond et joyeux, attaque très courte."""
+    f = note(n)
+    x = osc(f, dur) + 0.35 * osc(f * 4, dur) * np.exp(-t_axis(dur) * 40) + 0.12 * osc(f * 10, dur) * np.exp(-t_axis(dur) * 90)
+    return x * env(dur, 0.002, dur * 0.3, 0.25, dur * 0.6) * gain
+
+
+def chip(n, dur, gain=1.0):
+    """Petit lead carré façon jeu vidéo, avec un léger vibrato."""
+    f = note(n)
+    t = t_axis(dur)
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 6 * t) * np.clip(t / 0.15, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    x = np.zeros_like(t)
+    for k in range(1, 12, 2):
+        x += np.sin(k * ph) / k
+    return lowpass(x, 3200) * env(dur, 0.004, 0.06, 0.55, min(0.08, dur * 0.4)) * gain
+
+
+def drum(kind):
+    if kind == 'kick':
+        d = 0.3
+        tt = t_axis(d)
+        return 0.7 * np.sin(2 * np.pi * (50 + 110 * np.exp(-tt * 35)) * tt) * env(d, 0.001, 0.12, 0.2, 0.14)
+    if kind == 'clap':  # trois petits éclats rapprochés = un « clap »
+        d = 0.18
+        x = np.zeros(int(SR * d))
+        for k, off in enumerate([0, 0.011, 0.022]):
+            burst = lowpass(highpass(noise(0.16), 900), 5000) * env(0.16, 0.001, 0.03 if k < 2 else 0.09, 0.0, 0.05)
+            mix_at(x, burst, off)
+        return 0.32 * x
+    if kind == 'hat':
+        d = 0.045
+        return 0.07 * highpass(noise(d), 7500) * env(d, 0.001, 0.02, 0, 0.02)
+    if kind == 'ohat':
+        d = 0.16
+        return 0.06 * highpass(noise(d), 6500) * env(d, 0.001, 0.05, 0.3, 0.1)
+    if kind == 'shaker':
+        d = 0.06
+        return 0.035 * highpass(noise(d), 5000) * env(d, 0.015, 0.02, 0, 0.02)
+    raise ValueError(kind)
+
+
+def render_fun(bpm, chords, melody, lead, bass_steps, drums, stab_steps, gains):
+    """Boucle de len(chords) mesures. chords : (fondamentale MIDI, 'm' ou ''), melody : une liste de
+    (temps, note, durée) par mesure, bass_steps : (temps, +octave?, durée), stab_steps : temps des accords."""
     beat = 60 / bpm
-    total = bars * 4 * beat
-    tail = 2.0  # la fin « déborde » et est recollée au début : boucle sans coupure
-    buf = np.zeros(int(SR * (total + tail)))
     bar_len = 4 * beat
-    for b in range(bars):
-        root, quality = chords[b % len(chords)]
-        tri = [root, root + (3 if quality == 'm' else 4), root + 7]
+    bars = len(chords)
+    total = bars * bar_len
+    buf = np.zeros(int(SR * (total + 2.0)))
+    drum_cache = {k: drum(k) for k in drums}
+    for b, (root, quality) in enumerate(chords):
         start = b * bar_len
-        # nappe douce
-        for n in tri + [root + 12]:
-            d = bar_len + 0.6
-            x = osc(note(n), d, 'saw', 0.003) + osc(note(n), d, 'saw', -0.003)
-            x = lowpass(x, cutoff * 0.45) * env(d, 0.35, 0.3, 0.8, 0.6)
-            mix_at(buf, pad_gain * 0.25 * x, start)
-        # arpège
-        steps = len(arp_pattern)
-        for i, idx in enumerate(arp_pattern):
-            if idx is None:
-                continue
-            n = (tri + [root + 12])[idx] + 12
-            mix_at(buf, arp_gain * pluck(n, beat * 0.9, 1.0, cutoff), start + i * bar_len / steps)
-        # basse
-        for pos, dur in bass_rhythm:
+        tri = [root, root + (3 if quality == 'm' else 4), root + 7]
+        # accords plaqués en contretemps (« rebond »)
+        for pos in stab_steps:
+            d = beat * 0.42
+            x = sum(osc(note(n + 12), d, 'saw', dt) for n in tri for dt in (0.004, -0.004))
+            x = lowpass(x, 2400) * env(d, 0.003, 0.08, 0.35, 0.06)
+            mix_at(buf, gains['stab'] * x / 6, start + pos * beat)
+        # basse qui saute d'octave
+        for pos, up, dur in bass_steps:
             d = dur * beat
-            x = osc(note(root - 12), d, 'square') * 0.6 + osc(note(root - 24), d, 'sine')
-            mix_at(buf, bass_gain * lowpass(x, 420) * env(d, 0.005, 0.08, 0.7, 0.06), start + pos * beat)
+            n = root - 12 + (12 if up else 0)
+            x = 0.55 * osc(note(n), d, 'square') + osc(note(n), d)
+            mix_at(buf, gains['bass'] * lowpass(x, 600) * env(d, 0.003, 0.06, 0.6, 0.04), start + pos * beat)
+        # mélodie
+        for pos, n, dur in melody[b]:
+            mix_at(buf, gains['lead'] * lead(n, dur * beat), start + pos * beat)
         # percussions
         for kind, positions in drums.items():
             for pos in positions:
-                if kind == 'kick':
-                    d = 0.35
-                    tt = t_axis(d)
-                    x = np.sin(2 * np.pi * (45 + 90 * np.exp(-tt * 30)) * tt) * env(d, 0.001, 0.15, 0.2, 0.15)
-                    mix_at(buf, 0.55 * x, start + pos * beat)
-                elif kind == 'hat':
-                    d = 0.05
-                    mix_at(buf, 0.06 * highpass(noise(d), 7000) * env(d, 0.001, 0.02, 0, 0.02), start + pos * beat)
-                elif kind == 'snare':
-                    d = 0.2
-                    x = 0.6 * lowpass(noise(d), 4500) + 0.4 * osc(190, d, 'tri')
-                    mix_at(buf, 0.18 * x * env(d, 0.001, 0.08, 0.1, 0.08), start + pos * beat)
+                mix_at(buf, drum_cache[kind], start + pos * beat)
     n = int(SR * total)
     loop = buf[:n].copy()
-    loop[: len(buf) - n] += buf[n:]  # recolle la traîne au début
-    return reverb(loop, 0.18, 0.4)
+    loop[: len(buf) - n] += buf[n:]  # la traîne revient au début : boucle sans coupure
+    return reverb(loop, 0.14, 0.35)
 
 
 def music_menu():
-    # Ambiance calme et sombre : la mineur, 84 BPM
-    chords = [(57, 'm'), (53, ''), (48, ''), (55, ''), (57, 'm'), (53, ''), (50, 'm'), (52, '')]
-    x = render_loop(
-        84, 8, chords,
-        arp_pattern=[0, None, 1, None, 2, None, 3, None],
-        bass_rhythm=[(0, 1.5), (2, 1.5)],
-        drums={'kick': [0, 2.5], 'hat': [1, 3]},
-        pad_gain=0.3, arp_gain=0.12, bass_gain=0.25, cutoff=1600,
+    # Accueil : fa majeur, 112 BPM, marimba sautillant (I – V – vi – IV)
+    F, C, Dm, Bb = (53, ''), (48, ''), (50, 'm'), (46, '')
+    chords = [F, C, Dm, Bb, F, C, Dm, Bb]
+    phrase_a = [
+        [(0, 72, 0.5), (0.5, 69, 0.5), (1, 72, 0.5), (2, 74, 0.5), (2.5, 72, 1), (3.5, 69, 0.5)],
+        [(0, 67, 0.5), (0.5, 69, 0.5), (1, 72, 1), (2.5, 67, 0.5), (3, 64, 1)],
+        [(0, 69, 0.5), (0.5, 72, 0.5), (1, 74, 0.5), (1.5, 77, 1), (3, 74, 0.5), (3.5, 72, 0.5)],
+        [(0, 70, 1), (1, 74, 0.5), (1.5, 72, 0.5), (2, 70, 0.5), (2.5, 69, 1.5)],
+    ]
+    phrase_b = phrase_a[:3] + [[(0, 74, 0.5), (0.5, 72, 0.5), (1, 70, 0.5), (1.5, 69, 0.5), (2, 67, 0.5), (2.5, 65, 1.5)]]
+    x = render_fun(
+        112, chords, phrase_a + phrase_b, marimba,
+        bass_steps=[(0, False, 0.45), (0.5, True, 0.3), (1.5, False, 0.3), (2, False, 0.45), (2.5, True, 0.3), (3.5, True, 0.3)],
+        drums={'kick': [0, 2, 2.75], 'clap': [1, 3], 'hat': [0.5, 1.5, 2.5, 3.5], 'shaker': [i * 0.25 for i in range(16)]},
+        stab_steps=[0.5, 1.5, 2.5, 3.5],
+        gains={'stab': 0.22, 'bass': 0.3, 'lead': 0.32},
     )
     save('music_menu', x * 0.8, fmt='wav')
 
 
 def music_game():
-    # Tension en partie : ré mineur, 118 BPM, basse pulsée
-    chords = [(50, 'm'), (46, ''), (48, ''), (45, ''), (50, 'm'), (46, ''), (43, 'm'), (45, '')]
-    x = render_loop(
-        118, 8, chords,
-        arp_pattern=[0, 1, 2, 1, 3, 1, 2, 1],
-        bass_rhythm=[(i * 0.5, 0.4) for i in range(8)],
-        drums={'kick': [0, 1, 2, 3], 'hat': [0.5, 1.5, 2.5, 3.5], 'snare': [1, 3]},
-        pad_gain=0.18, arp_gain=0.12, bass_gain=0.28, cutoff=2600,
+    # En partie : sol majeur, 128 BPM, petit lead « jeu vidéo » plein d'énergie (I – V – vi – IV)
+    G, D, Em, C = (55, ''), (50, ''), (52, 'm'), (48, '')
+    chords = [G, D, Em, C, G, D, Em, C]
+    e = lambda notes: [(i * 0.5, n, 0.45) for i, n in enumerate(notes) if n is not None]
+    phrase = [
+        e([79, 76, 74, 76, 79, None, 74, 71]),
+        e([78, 74, 69, 74, 78, None, 76, 74]),
+        e([76, 71, 67, 71, 76, 79, 76, 74]),
+        e([72, 76, 79, 76, 72, None, 74, 72]),
+    ]
+    ending = e([71, 74, 79, None, 78, None, 79, None])
+    x = render_fun(
+        128, chords, phrase + phrase[:3] + [ending], chip,
+        bass_steps=[(i * 0.5, i % 2 == 1, 0.3) for i in range(8)],
+        drums={'kick': [0, 1, 2, 3], 'clap': [1, 3], 'ohat': [0.5, 1.5, 2.5, 3.5], 'hat': [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75]},
+        stab_steps=[0.5, 1.5, 2.5, 3.5],
+        gains={'stab': 0.2, 'bass': 0.32, 'lead': 0.2},
     )
     save('music_game', x * 0.8, fmt='wav')
 

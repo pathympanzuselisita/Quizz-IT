@@ -33,6 +33,12 @@ npx eas-cli@latest build --profile preview --platform ios
 Ouvre le lien de fin de compilation sur l'iPhone pour installer l'app.
 Alternative pour faire tester d'autres personnes : `--profile production` puis `npx eas-cli@latest submit --platform ios` → **TestFlight**.
 
+## Le plus simple : jouer en ligne, sans rien installer
+Ouvre **https://pathympanzuselisita.github.io/Quizz-IT/jeu/** sur n'importe quel téléphone ou ordinateur
+(il faut que GitHub Pages soit activé : dépôt → Settings → Pages → branche `main`, dossier `/docs`).
+Sur iPhone : Safari → bouton Partager → « Sur l'écran d'accueil » pour l'avoir comme une app.
+Après une modification du jeu : `npm run build:pages`, puis envoyer sur GitHub.
+
 ## Option 3 — Dans le navigateur (ordinateur ou iPhone, gratuit)
 ```
 npx expo start --web
