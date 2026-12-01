@@ -184,7 +184,21 @@ async function loginWithPgu(badge: string) {
     throw authError(e);
   }
   const uid = auth.currentUser!.uid;
-  if ((await get(userRef(uid))).val()) return; // profil déjà créé
+  const existing = (await get(userRef(uid))).val() as CloudUser | null;
+  if (existing) {
+    // Pseudo changé sur PGU : repris ici (avec un chiffre s'il est déjà pris par quelqu'un d'autre)
+    const wanted = String(d.user?.name ?? '');
+    if (wanted && existing.name !== wanted && NAME_RULE.test(wanted)) {
+      for (let i = 1; i < 50; i++) {
+        const n = i === 1 ? '' : String(i);
+        const name = wanted.slice(0, 16 - n.length) + n;
+        if (name === existing.name) break;
+        try { await renameProfile(uid, existing.name, name); break; }
+        catch (e: any) { if (!/déjà pris/.test(e?.message ?? '')) break; }
+      }
+    }
+    return;
+  }
   // Premier passage : profil créé avec le pseudo PGU (Pathy -> Pathy2 s'il est déjà pris ici)
   const base = String(d.user?.name ?? 'Joueur');
   for (let i = 1; i < 50; i++) {
