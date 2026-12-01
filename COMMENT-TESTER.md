@@ -39,6 +39,10 @@ Ouvre **https://pathympanzuselisita.github.io/Quizz-IT/jeu/** sur n'importe quel
 Sur iPhone : Safari → bouton Partager → « Sur l'écran d'accueil » pour l'avoir comme une app.
 Après une modification du jeu : `npm run build:pages`, puis envoyer sur GitHub.
 
+## Sur Render (autre hébergement gratuit du jeu web)
+Le fichier `render.yaml` configure tout : sur https://dashboard.render.com → **New** → **Blueprint** →
+choisir le dépôt `Quizz-IT` → **Apply**. Render reconstruit le jeu tout seul à chaque envoi sur GitHub.
+
 ## Option 3 — Dans le navigateur (ordinateur ou iPhone, gratuit)
 ```
 npx expo start --web

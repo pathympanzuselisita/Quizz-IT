@@ -1,0 +1,26 @@
+# Configuration Render : le jeu Quizz It jouable dans le navigateur (site statique gratuit).
+# Render reconstruit le site automatiquement à chaque envoi sur la branche main.
+# Le « serveur » du jeu (comptes, parties en ligne, chat, classement) reste Firebase.
+services:
+  - type: web
+    name: quizz-it
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npx expo export --platform web --output-dir dist && cp assets/icon.png dist/icon.png
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    headers:
+      # Les fichiers du jeu ont un nom unique à chaque version : on peut les garder longtemps en cache
+      - path: /_expo/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
