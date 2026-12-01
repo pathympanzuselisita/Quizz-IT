@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { CloudUser, ensureSignedIn, onAccountChange, subscribeUser } from './account';
+import { CloudUser, ensureSignedIn, onAccountChange, pguLoginInProgress, startPguLogin, subscribeUser } from './account';
 import { isConfigured } from './firebaseConfig';
 import { cleanupAbandonedRooms } from './room';
 
@@ -25,11 +25,15 @@ export function useAccount(): AccountState {
       if (!resolved) setState({ status: 'offline' });
     }, OFFLINE_AFTER_MS);
 
+    startPguLogin(); // web : arrivée depuis le launcher PGU avec un badge (#pgu=…)
     const unsubAuth = onAccountChange((user) => {
       unsubUser?.();
       unsubUser = null;
       if (!user) {
-        // Première ouverture (ou déconnexion) : compte invité automatique
+        // Première ouverture (ou déconnexion) : compte invité automatique,
+        // sauf si une connexion PGU est en cours (elle ouvrira la session elle-même)
+        const pending = pguLoginInProgress();
+        if (pending) { pending.then(() => ensureSignedIn()).catch(() => setState({ status: 'offline' })); return; }
         ensureSignedIn().catch(() => setState({ status: 'offline' }));
         return;
       }

@@ -10,6 +10,7 @@ import {
   deleteAccount,
   fetchLeaderboard,
   fetchMyPosition,
+  getPguError,
   LeaderboardRow,
   LEADERBOARD_SIZE,
   linkEmail,
@@ -17,6 +18,8 @@ import {
   logout,
   NAME_HELP,
   NAME_RULE,
+  openPguLogin,
+  pguAvailable,
   renameProfile,
   resetPassword,
 } from '../online/account';
@@ -36,7 +39,7 @@ export function WelcomeScreen({ suggested }: { suggested: string }) {
   const [name, setName] = useState(suggested === 'Joueur' ? '' : suggested.replace(/\s/g, ''));
   const [mode, setMode] = useState<'new' | 'login'>('new');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(getPguError());
 
   const submit = async () => {
     setBusy(true);
@@ -65,6 +68,12 @@ export function WelcomeScreen({ suggested }: { suggested: string }) {
     <ScrollView contentContainerStyle={[styles.container, { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled">
       <Text style={styles.logo}>Quizz <Text style={{ color: colors.primary }}>It</Text></Text>
       <Text style={[styles.dim, { textAlign: 'center', marginBottom: 30 }]}>Bienvenue ! Choisis ton pseudo pour le classement mondial.</Text>
+      {pguAvailable ? (
+        <>
+          <BigButton label="Se connecter avec PGU" onPress={openPguLogin} variant="teal" />
+          <Text style={[styles.help, { textAlign: 'center', marginBottom: 22 }]}>Un seul profil pour tous les jeux de Pathy's Gaming Universe.</Text>
+        </>
+      ) : null}
       <TextInput
         value={name}
         onChangeText={(t) => setName(t.replace(/\s/g, ''))}

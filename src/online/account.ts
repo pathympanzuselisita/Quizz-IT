@@ -5,6 +5,7 @@ import {
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInAnonymously,
+  signInWithCustomToken,
   signInWithEmailAndPassword,
   signOut,
   User,
@@ -24,6 +25,7 @@ import {
   startAfter,
   update,
 } from 'firebase/database';
+import { Platform } from 'react-native';
 import { rpDelta } from '../ranked';
 import { services } from './firebase';
 import { containsBanned } from './moderation';
@@ -120,11 +122,9 @@ export async function linkEmail(email: string, password: string) {
   }
 }
 
-/** Connexion à un compte existant (ex. sur un nouveau téléphone). */
-export async function loginEmail(email: string, password: string) {
-  const { auth } = services();
-  const previous = auth.currentUser;
-  // Compte invité jamais utilisé en classé : on le nettoie pour libérer son pseudo
+/** Compte invité jamais utilisé en classé : on le nettoie pour libérer son pseudo. */
+async function cleanupGuest() {
+  const previous = services().auth.currentUser;
   if (previous?.isAnonymous) {
     const snap = await get(userRef(previous.uid)).catch(() => null);
     const u = snap?.val() as CloudUser | null;
@@ -133,11 +133,77 @@ export async function loginEmail(email: string, password: string) {
       await remove(userRef(previous.uid)).catch(() => {});
     }
   }
+}
+
+/** Connexion à un compte existant (ex. sur un nouveau téléphone). */
+export async function loginEmail(email: string, password: string) {
+  const { auth } = services();
+  await cleanupGuest();
   try {
     await signInWithEmailAndPassword(auth, email.trim(), password);
   } catch (e) {
     throw authError(e);
   }
+}
+
+/* ---------------- Profil PGU (Pathy's Gaming Universe, version web) ---------------- */
+// Le launcher PGU ouvre le jeu avec un badge signé (#pgu=…). Le service PGU l'échange contre un
+// jeton Firebase personnalisé (uid « pgu_… ») : un seul profil pour tous les jeux PGU.
+
+export const PGU_URL = 'https://pathysgaminguniverse.netlify.app';
+export const pguAvailable = Platform.OS === 'web';
+let pguPending: Promise<void> | null = null;
+let pguError: string | null = null;
+export const getPguError = () => pguError;
+
+/** Au démarrage (web) : lit et retire le badge PGU de l'adresse, puis connecte le joueur. */
+export function startPguLogin(): Promise<void> | null {
+  if (!pguAvailable || typeof window === 'undefined' || !window.location) return null;
+  const m = /[#&]pgu=([A-Za-z0-9_\-.]+)/.exec(window.location.hash || '');
+  if (!m) return null;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search); // le badge ne reste pas dans l'adresse
+  pguPending = loginWithPgu(m[1])
+    .catch((e) => { pguError = e?.message ?? 'Connexion PGU impossible.'; })
+    .finally(() => { pguPending = null; });
+  return pguPending;
+}
+/** Promesse de la connexion PGU en cours (pour ne pas créer de compte invité en même temps). */
+export const pguLoginInProgress = () => pguPending;
+
+async function loginWithPgu(badge: string) {
+  const r = await fetch(`${PGU_URL}/api/firebase-token`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: badge }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Connexion PGU impossible.');
+  const { auth } = services();
+  await cleanupGuest();
+  try {
+    await signInWithCustomToken(auth, d.firebaseToken);
+  } catch (e) {
+    throw authError(e);
+  }
+  const uid = auth.currentUser!.uid;
+  if ((await get(userRef(uid))).val()) return; // profil déjà créé
+  // Premier passage : profil créé avec le pseudo PGU (Pathy -> Pathy2 s'il est déjà pris ici)
+  const base = String(d.user?.name ?? 'Joueur');
+  for (let i = 1; i < 50; i++) {
+    const n = i === 1 ? '' : String(i);
+    const name = base.slice(0, 16 - n.length) + n;
+    try {
+      await claimName(uid, name);
+      const profile: CloudUser = { name, rp: 0, bestRp: 0, wins: 0, losses: 0, games: 0, lastMatchAt: 0 };
+      await set(userRef(uid), profile);
+      return;
+    } catch (e: any) {
+      if (!/déjà pris/.test(e?.message ?? '')) throw e;
+    }
+  }
+}
+
+/** Bouton « Se connecter avec PGU » : passe par le launcher, qui revient ici avec un badge. */
+export function openPguLogin() {
+  if (pguAvailable && typeof window !== 'undefined') window.location.href = `${PGU_URL}/?connect=quizz`;
 }
 
 export async function resetPassword(email: string) {
