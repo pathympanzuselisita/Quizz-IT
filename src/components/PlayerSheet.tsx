@@ -68,7 +68,7 @@ export function PlayerSheet({
   return (
     <Modal visible={!!uid} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={[styles.sheet, { width: '100%', maxWidth: APP_SIZE.width - 40, alignSelf: 'center' }]} onPress={() => {}}>
+        <Pressable style={[styles.sheet, { width: '100%', maxWidth: Math.min(APP_SIZE.width - 40, 480), alignSelf: 'center' }]} onPress={() => {}}>
           <FadeIn from="scale">
             {p === undefined ? (
               <ActivityIndicator color={colors.primary} size="large" style={{ margin: 40 }} />

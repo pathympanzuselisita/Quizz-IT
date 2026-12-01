@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, StyleProp, Text, View, ViewStyle } from 'r
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { NATIVE } from './anim';
-import { answerLetters, colors, scaledStyles, sz, Variant, variantFor, variants } from '../theme';
+import { answerLetters, colors, LANDSCAPE, scaledStyles, sz, Variant, variantFor, variants } from '../theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -327,7 +327,7 @@ const styles = scaledStyles({
   card: { borderRadius: 22, padding: 16, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   pillText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.3 },
-  answerWrap: { marginVertical: 6 },
+  answerWrap: { marginVertical: LANDSCAPE ? 8 : 6 },
   answerEdge: { borderRadius: 18 },
   answer: {
     flexDirection: 'row',
@@ -336,17 +336,29 @@ const styles = scaledStyles({
     borderWidth: 2,
     paddingVertical: 12,
     paddingHorizontal: 12,
-    minHeight: 62,
+    minHeight: LANDSCAPE ? 84 : 62,
   },
   letter: { width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
   letterText: { color: colors.text, fontSize: 16, fontWeight: '900' },
-  answerText: { color: '#fff', fontSize: 17, fontWeight: '800', flex: 1 },
+  answerText: { color: '#fff', fontSize: LANDSCAPE ? 19 : 17, fontWeight: '800', flex: 1 },
   badge: { color: '#fff', fontSize: 13, fontWeight: '800', marginLeft: 8 },
   timerTrack: { height: 14, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 7, overflow: 'hidden', marginVertical: 12, borderWidth: 1, borderColor: colors.border },
   timerFill: { height: '100%', borderRadius: 7, overflow: 'hidden' },
   pop: { fontSize: 20, fontWeight: '900' },
-  question: { borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18, minHeight: 150, justifyContent: 'center', marginBottom: 12, borderWidth: 1.5, borderColor: 'rgba(245,184,46,0.28)', overflow: 'hidden', shadowColor: '#F5B82E', shadowOpacity: 0.15, shadowRadius: 16, elevation: 6 },
+  question: { borderRadius: 24, paddingVertical: 22, paddingHorizontal: 18, minHeight: LANDSCAPE ? 190 : 150, justifyContent: 'center', marginBottom: LANDSCAPE ? 18 : 12, borderWidth: 1.5, borderColor: 'rgba(245,184,46,0.28)', overflow: 'hidden', shadowColor: '#F5B82E', shadowOpacity: 0.15, shadowRadius: 16, elevation: 6 },
   questionShine: { position: 'absolute', top: -60, left: -40, width: 220, height: 160, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.05)' },
   qTagRow: { alignItems: 'center', marginBottom: 10 },
-  questionText: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'center', lineHeight: 29 },
+  questionText: { color: colors.text, fontSize: LANDSCAPE ? 27 : 22, fontWeight: '900', textAlign: 'center', lineHeight: LANDSCAPE ? 35 : 29 },
 });
+
+/** Réponses : une colonne sur téléphone, grille 2 × 2 en paysage (ordinateur). */
+export function AnswerGrid({ children }: { children: ReactNode }) {
+  if (!LANDSCAPE) return <View>{children}</View>;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+      {React.Children.map(children, (c) => (
+        <View style={{ width: '49.2%' }}>{c}</View>
+      ))}
+    </View>
+  );
+}

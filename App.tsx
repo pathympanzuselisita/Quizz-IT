@@ -3,7 +3,7 @@ import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { APP_SIZE, colors, IS_DESKTOP_WEB } from './src/theme';
+import { colors, LANDSCAPE, NARROW_MAX, WIDE_MAX } from './src/theme';
 import { Profile, Screen } from './src/types';
 import { defaultProfile, loadProfile, saveProfile } from './src/storage';
 import { getCategory } from './src/data/questions';
@@ -34,22 +34,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 400, fade: true });
 const SPLASH_MAX_MS = 3000; // au-delà, on affiche l'app (avec un indicateur de chargement)
 
-/**
- * Sur ordinateur, le jeu s'affiche dans une colonne centrée (format téléphone) ;
- * sur téléphone et tablette, rien ne change.
- */
-export default function Root() {
-  if (!IS_DESKTOP_WEB) return <App />;
-  return (
-    <View style={styles.desktop}>
-      <View style={styles.desktopColumn}>
-        <App />
-      </View>
-    </View>
-  );
-}
-
-function App() {
+export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [gameKey, setGameKey] = useState(0);
@@ -141,7 +126,7 @@ function App() {
         <SafeAreaView style={styles.root}>
           <Background />
           <StatusBar style="light" />
-          <WelcomeScreen suggested={profile.name} />
+          <View style={frameFor('form')}><WelcomeScreen suggested={profile.name} /></View>
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -154,7 +139,7 @@ function App() {
         <SafeAreaView style={styles.root}>
           <Background />
           <StatusBar style="light" />
-          <ProfileSetup uid={account.user.uid} name={account.cloud.name} onDone={() => updateProfile((p) => ({ ...p, setupDone: true }))} />
+          <View style={frameFor('form')}><ProfileSetup uid={account.user.uid} name={account.cloud.name} onDone={() => updateProfile((p) => ({ ...p, setupDone: true }))} /></View>
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -388,7 +373,9 @@ function App() {
         <SafeAreaView style={styles.root}>
           <Background />
           <StatusBar style="light" />
-          <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
+          <View style={frameFor(screen.name)}>
+            <ScreenTransition screenKey={screen.name}>{content}</ScreenTransition>
+          </View>
           {!inGame ? <InviteBanner onJoin={(inv) => replay({ name: 'online', joinCode: inv.code })} /> : null}
         </SafeAreaView>
       </SocialProvider>
@@ -404,15 +391,12 @@ function HomeSocial(props: Omit<React.ComponentProps<typeof HomeScreen>, 'friend
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  desktop: { flex: 1, backgroundColor: '#03060F', alignItems: 'center' },
-  desktopColumn: {
-    width: APP_SIZE.width,
-    flex: 1,
-    overflow: 'hidden',
-    backgroundColor: colors.bg,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    boxShadow: '0 0 80px rgba(245,184,46,0.08)',
-  },
+
 });
+
+/** Paysage (ordinateur) : écrans de jeu en grand, listes et formulaires centrés et plus étroits. */
+const WIDE_SCREENS = new Set(['home', 'categories', 'duel', 'solo', 'party', 'online', 'rankedMatch']);
+function frameFor(name: string) {
+  if (!LANDSCAPE) return { flex: 1 };
+  return { flex: 1, width: '100%' as const, maxWidth: WIDE_SCREENS.has(name) ? WIDE_MAX : NARROW_MAX, alignSelf: 'center' as const };
+}

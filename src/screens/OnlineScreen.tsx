@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { getCategory } from '../data/questions';
 import { QUESTION_TIME_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
-import { AnswerButton, AnswerState, BigButton, PopText, TimerBar, QuestionCard } from '../components/ui';
+import { AnswerButton, AnswerGrid, AnswerState, BigButton, PopText, TimerBar, QuestionCard } from '../components/ui';
 import { Confetti, FadeIn } from '../components/anim';
 import { Avatar } from '../components/Avatar';
 import { ChatPanel } from '../components/ChatPanel';
@@ -385,9 +385,11 @@ export function OnlineQuestion({ room, uid, isHost, onExit }: { room: Room; uid:
       <FadeIn key={String(room.current)} from="scale">
         <QuestionCard text={q.q} tag={isLast ? 'DERNIÈRE QUESTION · POINTS x2' : getCategory(room.categoryId).name.toUpperCase()} tagIcon={isLast ? 'star' : 'pricetag'} />
       </FadeIn>
+      <AnswerGrid>
       {q.answers.map((a, i) => (
         <AnswerButton key={i} appearKey={room.current} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={reveal ? `${votes(i)} 👤` : undefined} />
       ))}
+      </AnswerGrid>
 
       {reveal ? (
         <View style={styles.board}>

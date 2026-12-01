@@ -88,13 +88,15 @@ const BASE_H = 844;
 const win = Dimensions.get('window');
 
 /**
- * Sur ordinateur (navigateur large), le jeu reste en portrait : une colonne centrée de la taille
- * d'un grand téléphone, au lieu de s'étirer sur tout l'écran.
+ * Ordinateur (navigateur en paysage) : le jeu utilise toute la largeur avec une mise en page
+ * paysage (colonnes, grilles) ; les tailles suivent la hauteur de la fenêtre.
  */
 export const IS_DESKTOP_WEB = Platform.OS === 'web' && win.width > win.height * 0.8;
-export const APP_SIZE = IS_DESKTOP_WEB
-  ? { width: Math.round(Math.min(win.width, Math.max(BASE_W, Math.min(520, win.height * 0.5)))), height: win.height }
-  : { width: win.width, height: win.height };
+export const LANDSCAPE = IS_DESKTOP_WEB;
+export const APP_SIZE = { width: win.width, height: win.height };
+/** Largeur maximale du contenu en paysage : large (accueil, thèmes, parties) ou étroite (listes, formulaires). */
+export const WIDE_MAX = 1180;
+export const NARROW_MAX = 760;
 
 const shortSide = Math.min(APP_SIZE.width, APP_SIZE.height);
 const longSide = Math.max(APP_SIZE.width, APP_SIZE.height);
@@ -103,7 +105,9 @@ const longSide = Math.max(APP_SIZE.width, APP_SIZE.height);
  * Facteur d'échelle global : on prend le côté le plus contraignant (largeur ou hauteur)
  * pour que tout tienne à l'écran, entre 0,8 (petits téléphones) et 1,3 (grands écrans).
  */
-export const SCALE = Math.min(1.3, Math.max(0.8, Math.min(shortSide / BASE_W, longSide / BASE_H)));
+export const SCALE = LANDSCAPE
+  ? Math.min(1.5, Math.max(0.9, win.height / 720)) // ordinateur : tout suit la hauteur de la fenêtre
+  : Math.min(1.3, Math.max(0.8, Math.min(shortSide / BASE_W, longSide / BASE_H)));
 
 /** Convertit une taille de la maquette en taille adaptée à l'écran. */
 export const sz = (n: number) => Math.round(n * SCALE);

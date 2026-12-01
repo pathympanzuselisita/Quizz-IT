@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { categories, getCategory, MIX_ID } from '../data/questions';
 import { levelFromXp } from '../storage';
 import { rankFromRp } from '../ranked';
-import { colors, scaledStyles, shade, sz, Variant, variants } from '../theme';
+import { colors, LANDSCAPE, scaledStyles, shade, sz, Variant, variants } from '../theme';
 import { Profile } from '../types';
 import { BigButton, Card, IconName, Pill } from '../components/ui';
 import { Confetti, CountUp, FadeIn, Pulse, stagger } from '../components/anim';
@@ -74,51 +74,108 @@ export function HomeScreen({
         </View>
       </FadeIn>
 
-      {/* Carte principale : mode classé */}
-      <FadeIn delay={stagger(1)}>
-        <Pressable onPress={onRanked} accessibilityLabel="Mode classé">
-          <LinearGradient colors={[rank.tier.color + '40', '#131D3A', '#0D1430']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, { borderColor: rank.tier.color + '66' }]}>
-            <Ionicons name="trophy" size={sz(150)} color={rank.tier.color + '14'} style={styles.heroDeco} />
-            <View style={{ flex: 1 }}>
-              <Pill icon="ribbon" label="MODE CLASSÉ" color={rank.tier.color} />
-              <Text style={styles.heroRank}>{rank.label}</Text>
-              <Text style={styles.heroPc}>{profile.rp} PC{rank.toNext !== null ? ` · encore ${rank.toNext} pour monter` : ''}</Text>
-              <View style={styles.heroTrack}>
-                <View style={[styles.heroFill, { width: `${Math.max(4, rank.progress * 100)}%` }]} />
-              </View>
-            </View>
-            <View style={styles.heroBadge}>
-              <Text style={{ fontSize: sz(46) }}>{rank.tier.emoji}</Text>
-            </View>
-          </LinearGradient>
-        </Pressable>
-        <Pulse>
-          <BigButton label="Jouer en classé" icon="flash" onPress={onRanked} style={{ marginTop: sz(10) }} />
-        </Pulse>
-      </FadeIn>
-
-      {/* Grille des modes */}
-      <Text style={styles.section}>Modes de jeu</Text>
-      <View style={styles.grid}>
-        {modes.map((m, i) => (
-          <FadeIn key={m.title} from="scale" delay={stagger(2 + i, 60)} style={styles.modeCell}>
-            <ModeTile {...m} />
-          </FadeIn>
-        ))}
-      </View>
-
-      <FadeIn delay={stagger(7)}>
-        <View style={styles.duo}>
-          <BigButton label="Classement" icon="trophy" variant="navy" small onPress={onLeaderboard} style={{ flex: 1 }} />
+      {LANDSCAPE ? (
+        // Ordinateur : classé + raccourcis à gauche, modes de jeu à droite
+        <View style={styles.landRow}>
           <View style={{ flex: 1 }}>
-            <BigButton label="Amis" icon="people" variant="navy" small onPress={onFriends} />
-            {friendsBadge > 0 ? (
-              <View style={styles.badge}><Text style={styles.badgeText}>{friendsBadge}</Text></View>
-            ) : null}
+              {/* Carte principale : mode classé */}
+              <FadeIn delay={stagger(1)}>
+                <Pressable onPress={onRanked} accessibilityLabel="Mode classé">
+                  <LinearGradient colors={[rank.tier.color + '40', '#131D3A', '#0D1430']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, { borderColor: rank.tier.color + '66' }]}>
+                    <Ionicons name="trophy" size={sz(150)} color={rank.tier.color + '14'} style={styles.heroDeco} />
+                    <View style={{ flex: 1 }}>
+                      <Pill icon="ribbon" label="MODE CLASSÉ" color={rank.tier.color} />
+                      <Text style={styles.heroRank}>{rank.label}</Text>
+                      <Text style={styles.heroPc}>{profile.rp} PC{rank.toNext !== null ? ` · encore ${rank.toNext} pour monter` : ''}</Text>
+                      <View style={styles.heroTrack}>
+                        <View style={[styles.heroFill, { width: `${Math.max(4, rank.progress * 100)}%` }]} />
+                      </View>
+                    </View>
+                    <View style={styles.heroBadge}>
+                      <Text style={{ fontSize: sz(46) }}>{rank.tier.emoji}</Text>
+                    </View>
+                  </LinearGradient>
+                </Pressable>
+                <Pulse>
+                  <BigButton label="Jouer en classé" icon="flash" onPress={onRanked} style={{ marginTop: sz(10) }} />
+                </Pulse>
+              </FadeIn>
+
+              <FadeIn delay={stagger(7)}>
+                <View style={styles.duo}>
+                  <BigButton label="Classement" icon="trophy" variant="navy" small onPress={onLeaderboard} style={{ flex: 1 }} />
+                  <View style={{ flex: 1 }}>
+                    <BigButton label="Amis" icon="people" variant="navy" small onPress={onFriends} />
+                    {friendsBadge > 0 ? (
+                      <View style={styles.badge}><Text style={styles.badgeText}>{friendsBadge}</Text></View>
+                    ) : null}
+                  </View>
+                </View>
+              </FadeIn>
+              <FadeIn delay={stagger(8)}><RemoveAdsCard variant="compact" /></FadeIn>
+          </View>
+          <View style={{ flex: 1.15 }}>
+              {/* Grille des modes */}
+              <Text style={[styles.section, { marginTop: 0 }]}>Modes de jeu</Text>
+              <View style={styles.grid}>
+                {modes.map((m, i) => (
+                  <FadeIn key={m.title} from="scale" delay={stagger(2 + i, 60)} style={styles.modeCell}>
+                    <ModeTile {...m} />
+                  </FadeIn>
+                ))}
+              </View>
+
           </View>
         </View>
-      </FadeIn>
-      <FadeIn delay={stagger(8)}><RemoveAdsCard variant="compact" /></FadeIn>
+      ) : (
+        <>
+          {/* Carte principale : mode classé */}
+          <FadeIn delay={stagger(1)}>
+            <Pressable onPress={onRanked} accessibilityLabel="Mode classé">
+              <LinearGradient colors={[rank.tier.color + '40', '#131D3A', '#0D1430']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, { borderColor: rank.tier.color + '66' }]}>
+                <Ionicons name="trophy" size={sz(150)} color={rank.tier.color + '14'} style={styles.heroDeco} />
+                <View style={{ flex: 1 }}>
+                  <Pill icon="ribbon" label="MODE CLASSÉ" color={rank.tier.color} />
+                  <Text style={styles.heroRank}>{rank.label}</Text>
+                  <Text style={styles.heroPc}>{profile.rp} PC{rank.toNext !== null ? ` · encore ${rank.toNext} pour monter` : ''}</Text>
+                  <View style={styles.heroTrack}>
+                    <View style={[styles.heroFill, { width: `${Math.max(4, rank.progress * 100)}%` }]} />
+                  </View>
+                </View>
+                <View style={styles.heroBadge}>
+                  <Text style={{ fontSize: sz(46) }}>{rank.tier.emoji}</Text>
+                </View>
+              </LinearGradient>
+            </Pressable>
+            <Pulse>
+              <BigButton label="Jouer en classé" icon="flash" onPress={onRanked} style={{ marginTop: sz(10) }} />
+            </Pulse>
+          </FadeIn>
+
+          {/* Grille des modes */}
+          <Text style={styles.section}>Modes de jeu</Text>
+          <View style={styles.grid}>
+            {modes.map((m, i) => (
+              <FadeIn key={m.title} from="scale" delay={stagger(2 + i, 60)} style={styles.modeCell}>
+                <ModeTile {...m} />
+              </FadeIn>
+            ))}
+          </View>
+
+          <FadeIn delay={stagger(7)}>
+            <View style={styles.duo}>
+              <BigButton label="Classement" icon="trophy" variant="navy" small onPress={onLeaderboard} style={{ flex: 1 }} />
+              <View style={{ flex: 1 }}>
+                <BigButton label="Amis" icon="people" variant="navy" small onPress={onFriends} />
+                {friendsBadge > 0 ? (
+                  <View style={styles.badge}><Text style={styles.badgeText}>{friendsBadge}</Text></View>
+                ) : null}
+              </View>
+            </View>
+          </FadeIn>
+          <FadeIn delay={stagger(8)}><RemoveAdsCard variant="compact" /></FadeIn>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -151,7 +208,7 @@ function ModeTile({ title, sub, icon, variant, onPress }: { title: string; sub: 
   return (
     <Pressable onPress={() => { play('tap'); onPress(); }} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)} accessibilityLabel={title}>
       <View style={[styles.tileEdge, { backgroundColor: '#060A17' }]}>
-        <LinearGradient colors={['#18233F', '#10182F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, { borderColor: accent + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}>
+        <LinearGradient colors={['#18233F', '#10182F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.tile, LANDSCAPE && { height: sz(168) }, { borderColor: accent + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}>
           <Ionicons name={icon} size={sz(88)} color={accent + '1F'} style={styles.tileDeco} />
           <LinearGradient colors={v.grad} style={styles.tileIcon}>
             <Ionicons name={icon} size={sz(22)} color={v.text} />
@@ -190,7 +247,7 @@ function CategoryTile({ name, icon, color, best, onPress }: { name: string; icon
           colors={['#18233F', '#10182F']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.catTile, { borderColor: color + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}
+          style={[styles.catTile, LANDSCAPE && { aspectRatio: 2.1 }, { borderColor: color + '55', transform: [{ translateY: down ? 0 : -sz(5) }] }]}
         >
           <Ionicons name={icon} size={sz(96)} color={color + '22'} style={styles.tileDeco} />
           <LinearGradient colors={[shade(color, 0.05), shade(color, -0.3)]} style={styles.catIcon}>
@@ -224,7 +281,7 @@ export function CategoryScreen({
       <Text style={styles.h1}>{title}</Text>
       <View style={styles.grid}>
         {all.map((c, i) => (
-          <FadeIn key={c.id} from="scale" delay={stagger(i, 45)} style={styles.catCell}>
+          <FadeIn key={c.id} from="scale" delay={stagger(i, 45)} style={[styles.catCell, LANDSCAPE && { width: '32%' }]}>
             <CategoryTile
               name={c.name}
               icon={CATEGORY_ICONS[c.id] ?? 'help-circle'}
@@ -368,6 +425,7 @@ const styles = scaledStyles({
   rankedGo: { color: colors.primary, fontWeight: '900', fontSize: 15 },
   h1: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  landRow: { flexDirection: 'row', gap: 28, alignItems: 'flex-start', marginTop: 8 },
   catCell: { width: '48%', marginBottom: 14 },
   catTile: { width: '100%', aspectRatio: 1.15, borderRadius: 22, padding: 14, justifyContent: 'space-between', overflow: 'hidden', borderWidth: 1 },
   catIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },

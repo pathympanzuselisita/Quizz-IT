@@ -21,7 +21,8 @@ function Glow({ color, size, style }: { color: string; size: number; style: obje
  * pour donner de la profondeur derrière les cartes.
  */
 export function Background() {
-  const { width, height } = APP_SIZE;
+  const { height } = APP_SIZE;
+  const width = Math.min(APP_SIZE.width, height * 0.6); // en paysage, halos à l'échelle de la hauteur
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
       <LinearGradient colors={['#0F1A3A', '#0A1128', '#05091A']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />

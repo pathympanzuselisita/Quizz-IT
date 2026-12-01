@@ -5,7 +5,7 @@ import { play } from '../audio/sound';
 import { drawQuestions, getCategory } from '../data/questions';
 import { computePoints, makeBot, QUESTION_TIME_MS, REVEAL_MS, useCountdown } from '../game';
 import { colors, scaledStyles, sz } from '../theme';
-import { AnswerButton, AnswerState, PopText, QuestionCard, TimerBar } from '../components/ui';
+import { AnswerButton, AnswerGrid, AnswerState, PopText, QuestionCard, TimerBar } from '../components/ui';
 import { Avatar } from '../components/Avatar';
 import { CountUp, FadeIn } from '../components/anim';
 
@@ -169,11 +169,11 @@ export default function GameScreen({ categoryId, playerName, playerUid, withBot,
         />
       </FadeIn>
 
-      <View>
+      <AnswerGrid>
         {q.answers.map((a, i) => (
           <AnswerButton key={i} appearKey={index} index={i} label={a} state={stateFor(i)} onPress={() => choose(i)} badge={badgeFor(i)} />
         ))}
-      </View>
+      </AnswerGrid>
 
       <Text style={styles.quit} onPress={onQuit}>Abandonner</Text>
     </View>
