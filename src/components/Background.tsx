@@ -1,6 +1,7 @@
 import React from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { APP_SIZE } from '../theme';
 
 /** Halo diffus : cercles concentriques très transparents (effet « dégradé radial »). */
 function Glow({ color, size, style }: { color: string; size: number; style: object }) {
@@ -20,7 +21,7 @@ function Glow({ color, size, style }: { color: string; size: number; style: obje
  * pour donner de la profondeur derrière les cartes.
  */
 export function Background() {
-  const { width, height } = Dimensions.get('window');
+  const { width, height } = APP_SIZE;
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
       <LinearGradient colors={['#0F1A3A', '#0A1128', '#05091A']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />

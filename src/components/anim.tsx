@@ -1,6 +1,6 @@
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { colors } from '../theme';
+import { Animated, Easing, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { APP_SIZE, colors } from '../theme';
 
 /** Le pilote natif n'existe pas sur le web : on l'active seulement sur téléphone. */
 export const NATIVE = typeof document === 'undefined';
@@ -134,7 +134,7 @@ export function CountUp({
 const CONFETTI_COLORS = [colors.primary, ...colors.accents, '#FFFFFF'];
 
 export function Confetti({ count = 36, duration = 2600 }: { count?: number; duration?: number }) {
-  const { width, height } = Dimensions.get('window');
+  const { width, height } = APP_SIZE;
   const pieces = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({

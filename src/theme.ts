@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 export const colors = {
   bg: '#070C1A',
@@ -86,8 +86,18 @@ export const answerLetters = ['A', 'B', 'C', 'D'];
 const BASE_W = 390;
 const BASE_H = 844;
 const win = Dimensions.get('window');
-const shortSide = Math.min(win.width, win.height);
-const longSide = Math.max(win.width, win.height);
+
+/**
+ * Sur ordinateur (navigateur large), le jeu reste en portrait : une colonne centrée de la taille
+ * d'un grand téléphone, au lieu de s'étirer sur tout l'écran.
+ */
+export const IS_DESKTOP_WEB = Platform.OS === 'web' && win.width > win.height * 0.8;
+export const APP_SIZE = IS_DESKTOP_WEB
+  ? { width: Math.round(Math.min(win.width, Math.max(BASE_W, Math.min(520, win.height * 0.5)))), height: win.height }
+  : { width: win.width, height: win.height };
+
+const shortSide = Math.min(APP_SIZE.width, APP_SIZE.height);
+const longSide = Math.max(APP_SIZE.width, APP_SIZE.height);
 
 /**
  * Facteur d'échelle global : on prend le côté le plus contraignant (largeur ou hauteur)

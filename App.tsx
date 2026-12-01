@@ -3,7 +3,7 @@ import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from './src/theme';
+import { APP_SIZE, colors, IS_DESKTOP_WEB } from './src/theme';
 import { Profile, Screen } from './src/types';
 import { defaultProfile, loadProfile, saveProfile } from './src/storage';
 import { getCategory } from './src/data/questions';
@@ -34,7 +34,22 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 400, fade: true });
 const SPLASH_MAX_MS = 3000; // au-delà, on affiche l'app (avec un indicateur de chargement)
 
-export default function App() {
+/**
+ * Sur ordinateur, le jeu s'affiche dans une colonne centrée (format téléphone) ;
+ * sur téléphone et tablette, rien ne change.
+ */
+export default function Root() {
+  if (!IS_DESKTOP_WEB) return <App />;
+  return (
+    <View style={styles.desktop}>
+      <View style={styles.desktopColumn}>
+        <App />
+      </View>
+    </View>
+  );
+}
+
+function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const [gameKey, setGameKey] = useState(0);
@@ -389,4 +404,15 @@ function HomeSocial(props: Omit<React.ComponentProps<typeof HomeScreen>, 'friend
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
+  desktop: { flex: 1, backgroundColor: '#03060F', alignItems: 'center' },
+  desktopColumn: {
+    width: APP_SIZE.width,
+    flex: 1,
+    overflow: 'hidden',
+    backgroundColor: colors.bg,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    boxShadow: '0 0 80px rgba(245,184,46,0.08)',
+  },
 });

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { colors, scaledStyles } from '../theme';
+import { APP_SIZE, colors, scaledStyles } from '../theme';
 import { rankFromRp } from '../ranked';
 import { Avatar } from './Avatar';
 import { BigButton } from './ui';
@@ -68,7 +68,7 @@ export function PlayerSheet({
   return (
     <Modal visible={!!uid} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={() => {}}>
+        <Pressable style={[styles.sheet, { width: '100%', maxWidth: APP_SIZE.width - 40, alignSelf: 'center' }]} onPress={() => {}}>
           <FadeIn from="scale">
             {p === undefined ? (
               <ActivityIndicator color={colors.primary} size="large" style={{ margin: 40 }} />
