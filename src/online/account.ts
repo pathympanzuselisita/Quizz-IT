@@ -146,7 +146,7 @@ export async function loginEmail(email: string, password: string) {
   }
 }
 
-/* ---------------- Profil PGU (Pathy's Gaming Universe, version web) ---------------- */
+/* ---------------- Profil PGU (Play Games Universe, version web) ---------------- */
 // Le launcher PGU ouvre le jeu avec un badge signé (#pgu=…). Le service PGU l'échange contre un
 // jeton Firebase personnalisé (uid « pgu_… ») : un seul profil pour tous les jeux PGU.
 
@@ -199,7 +199,7 @@ async function loginWithPgu(badge: string) {
     }
     return;
   }
-  // Premier passage : profil créé avec le pseudo PGU (Pathy -> Pathy2 s'il est déjà pris ici)
+  // Premier passage : profil créé avec le pseudo PGU (Alex -> Alex2 s'il est déjà pris ici)
   const base = String(d.user?.name ?? 'Joueur');
   for (let i = 1; i < 50; i++) {
     const n = i === 1 ? '' : String(i);

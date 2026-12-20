@@ -71,7 +71,7 @@ export function WelcomeScreen({ suggested }: { suggested: string }) {
       {pguAvailable ? (
         <>
           <BigButton label="Se connecter avec PGU" onPress={openPguLogin} variant="teal" />
-          <Text style={[styles.help, { textAlign: 'center', marginBottom: 22 }]}>Un seul profil pour tous les jeux de Pathy's Gaming Universe.</Text>
+          <Text style={[styles.help, { textAlign: 'center', marginBottom: 22 }]}>Un seul profil pour tous les jeux de Play Games Universe.</Text>
         </>
       ) : null}
       <TextInput
