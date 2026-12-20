@@ -150,7 +150,7 @@ export async function loginEmail(email: string, password: string) {
 // Le launcher PGU ouvre le jeu avec un badge signé (#pgu=…). Le service PGU l'échange contre un
 // jeton Firebase personnalisé (uid « pgu_… ») : un seul profil pour tous les jeux PGU.
 
-export const PGU_URL = 'https://pathysgaminguniverse.netlify.app';
+export const PGU_URL = 'https://playgamesuniverse.netlify.app';
 export const pguAvailable = Platform.OS === 'web';
 let pguPending: Promise<void> | null = null;
 let pguError: string | null = null;
