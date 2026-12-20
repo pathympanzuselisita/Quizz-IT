@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { colors, scaledStyles, sz } from '../theme';
 import { Profile } from '../types';
 import { BigButton } from '../components/ui';
@@ -70,6 +70,8 @@ export function WelcomeScreen({ suggested }: { suggested: string }) {
       <Text style={[styles.dim, { textAlign: 'center', marginBottom: 30 }]}>Bienvenue ! Choisis ton pseudo pour le classement mondial.</Text>
       {pguAvailable ? (
         <>
+          <Image source={require('../../assets/pgu-logo.png')} accessibilityLabel="PGU — Play Games Universe"
+            style={{ width: sz(120), height: sz(100), alignSelf: 'center', marginBottom: sz(10) }} resizeMode="contain" />
           <BigButton label="Se connecter avec PGU" onPress={openPguLogin} variant="teal" />
           <Text style={[styles.help, { textAlign: 'center', marginBottom: 22 }]}>Un seul profil pour tous les jeux de Play Games Universe.</Text>
         </>
